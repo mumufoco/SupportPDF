@@ -177,3 +177,23 @@ describe('PDF protegido (atestados e laudos)', () => {
     ).rejects.toThrow('arquivo quebrado');
   });
 });
+
+import { looksBlanked, samplePages } from '../support/tools/verify-output';
+
+describe('conferência da compressão (páginas em branco)', () => {
+  it('amostra todas as páginas de documentos curtos e algumas dos longos', () => {
+    expect(samplePages(3)).toEqual([1, 2, 3]);
+    const s = samplePages(59);
+    expect(s[0]).toBe(1);
+    expect(s).toContain(59);
+    expect(s.length).toBeLessThanOrEqual(7);
+  });
+  it('detecta páginas que ficaram em branco', () => {
+    expect(looksBlanked([5, 7, 12], [0, 0, 0])).toBe(true);
+    expect(looksBlanked([5, 7, 12], [4.8, 6.5, 0])).toBe(true);
+  });
+  it('aceita perda normal de qualidade e páginas que já eram vazias', () => {
+    expect(looksBlanked([5, 7, 12], [4.1, 6.9, 10])).toBe(false);
+    expect(looksBlanked([0.2, 5], [0, 4.9])).toBe(false);
+  });
+});

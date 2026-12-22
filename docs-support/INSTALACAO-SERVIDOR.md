@@ -34,3 +34,12 @@ nginx -t && systemctl reload nginx
 
 ## Atualizar
 `git pull && npm ci && npm run build && rsync -a --delete dist/ ../dist/`
+
+## Endereço definitivo (22/12/2026)
+`https://pdf.supportsondagens.com.br`. O site já existia no aaPanel (vazio) com
+certificado Let's Encrypt, que foi aproveitado; a conf dele foi substituída por
+`deploy-support/pdf-https.conf` (backup em `/root/pdf.supportsondagens.com.br.conf.bak-20261222`).
+`supportpdf.local` continua respondendo por HTTP como nome alternativo.
+O nome resolve publicamente para o IP do servidor; o nginx só aceita a rede
+interna (`allow`/`deny`). Ao editar esse site pelo painel do aaPanel, a conf
+será regerada: reaplique com `deploy-support/gerar-vhost.mjs`.

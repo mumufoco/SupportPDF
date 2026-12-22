@@ -1,4 +1,11 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import {
+  PDFDocument,
+  StandardFonts,
+  rgb,
+  type PDFFont,
+  type PDFPage,
+} from 'pdf-lib';
+import { openPdf } from './pdf-open';
 
 export interface ReportMeta {
   title: string;
@@ -29,10 +36,18 @@ const TOC_LINES_PER_PAGE = 30;
 
 /** Remove caracteres fora do WinAnsi que as fontes padrão do PDF não desenham. */
 export function winAnsi(text: string): string {
-  return text.replace(/[^\u0020-\u007E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022]/g, '?');
+  return text.replace(
+    /[^\u0020-\u007E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022]/g,
+    '?'
+  );
 }
 
-function wrap(text: string, font: PDFFont, size: number, max: number): string[] {
+function wrap(
+  text: string,
+  font: PDFFont,
+  size: number,
+  max: number
+): string[] {
   const words = winAnsi(text).split(/\s+/);
   const lines: string[] = [];
   let cur = '';
@@ -47,11 +62,23 @@ function wrap(text: string, font: PDFFont, size: number, max: number): string[] 
   return lines;
 }
 
-function drawCover(doc: PDFDocument, font: PDFFont, bold: PDFFont, meta: ReportMeta, company: string) {
+function drawCover(
+  doc: PDFDocument,
+  font: PDFFont,
+  bold: PDFFont,
+  meta: ReportMeta,
+  company: string
+) {
   const page = doc.addPage(A4);
   const [w, h] = A4;
   page.drawRectangle({ x: 0, y: h - 120, width: w, height: 120, color: GREEN });
-  page.drawText(winAnsi(company), { x: 48, y: h - 70, size: 22, font: bold, color: rgb(1, 1, 1) });
+  page.drawText(winAnsi(company), {
+    x: 48,
+    y: h - 70,
+    size: 22,
+    font: bold,
+    color: rgb(1, 1, 1),
+  });
   let y = h - 300;
   for (const line of wrap(meta.title || 'Relatório', bold, 30, w - 96)) {
     page.drawText(line, { x: 48, y, size: 30, font: bold, color: INK });
@@ -66,7 +93,13 @@ function drawCover(doc: PDFDocument, font: PDFFont, bold: PDFFont, meta: ReportM
   ];
   for (const [k, v] of rows) {
     if (!v) continue;
-    page.drawText(winAnsi(k.toUpperCase()), { x: 48, y, size: 9, font: bold, color: MUTED });
+    page.drawText(winAnsi(k.toUpperCase()), {
+      x: 48,
+      y,
+      size: 9,
+      font: bold,
+      color: MUTED,
+    });
     page.drawText(winAnsi(v), { x: 48, y: y - 16, size: 14, font, color: INK });
     y -= 46;
   }
@@ -87,16 +120,29 @@ function drawToc(
     const row = i % TOC_LINES_PER_PAGE;
     const y = A4[1] - 150 - row * 22;
     if (row === 0 && Math.floor(i / TOC_LINES_PER_PAGE) === 0) {
-      page.drawText('Sumário', { x: 48, y: A4[1] - 90, size: 22, font: bold, color: INK });
+      page.drawText('Sumário', {
+        x: 48,
+        y: A4[1] - 90,
+        size: 22,
+        font: bold,
+        color: INK,
+      });
     }
     const label = winAnsi(e.label);
     const num = String(e.page);
     const maxW = A4[0] - 96 - 40;
     let shown = label;
-    while (font.widthOfTextAtSize(shown, 12) > maxW && shown.length > 4) shown = shown.slice(0, -2);
+    while (font.widthOfTextAtSize(shown, 12) > maxW && shown.length > 4)
+      shown = shown.slice(0, -2);
     if (shown !== label) shown = `${shown.trimEnd()}...`;
     page.drawText(shown, { x: 48, y, size: 12, font, color: INK });
-    page.drawText(num, { x: A4[0] - 48 - font.widthOfTextAtSize(num, 12), y, size: 12, font, color: MUTED });
+    page.drawText(num, {
+      x: A4[0] - 48 - font.widthOfTextAtSize(num, 12),
+      y,
+      size: 12,
+      font,
+      color: MUTED,
+    });
   });
 }
 
@@ -118,14 +164,18 @@ export async function buildReportPackage(
   const sources: PDFDocument[] = [];
   for (const p of parts) {
     try {
-      sources.push(await PDFDocument.load(p.bytes));
+      sources.push(await openPdf(p.bytes));
     } catch {
-      throw new Error(`Não consegui abrir "${p.label}". Se estiver protegido por senha, remova a proteção antes.`);
+      throw new Error(
+        `Não consegui abrir "${p.label}". Se estiver protegido por senha, remova a proteção antes.`
+      );
     }
   }
 
   const coverPages = options.cover ? 1 : 0;
-  const tocPages = options.toc ? Math.max(1, Math.ceil(parts.length / TOC_LINES_PER_PAGE)) : 0;
+  const tocPages = options.toc
+    ? Math.max(1, Math.ceil(parts.length / TOC_LINES_PER_PAGE))
+    : 0;
   let next = coverPages + tocPages + 1;
   const entries = parts.map((p, i) => {
     const e = { label: p.label, page: next };

@@ -18,7 +18,13 @@ async function makePdf(pages: number): Promise<Uint8Array> {
   for (let i = 0; i < pages; i++) d.addPage([400, 500]);
   return d.save();
 }
-const meta = { title: 'Relatório de sondagem', client: 'Cliente', site: 'Obra Aurora', author: 'Ana', date: '22/12/2026' };
+const meta = {
+  title: 'Relatório de sondagem',
+  client: 'Cliente',
+  site: 'Obra Aurora',
+  author: 'Ana',
+  date: '22/12/2026',
+};
 
 describe('Pacote de relatório', () => {
   it('soma capa, sumário e partes', async () => {
@@ -33,16 +39,35 @@ describe('Pacote de relatório', () => {
     expect((await PDFDocument.load(out)).getPageCount()).toBe(1 + 1 + 5);
   });
   it('sem capa nem sumário só junta as partes', async () => {
-    const out = await buildReportPackage([{ label: 'A', bytes: await makePdf(2) }], meta, { cover: false, toc: false, pageNumbers: false });
+    const out = await buildReportPackage(
+      [{ label: 'A', bytes: await makePdf(2) }],
+      meta,
+      { cover: false, toc: false, pageNumbers: false }
+    );
     expect((await PDFDocument.load(out)).getPageCount()).toBe(2);
   });
   it('sumário grande ocupa mais de uma página', async () => {
-    const parts = await Promise.all(Array.from({ length: 31 }, async (_, i) => ({ label: `Parte ${i}`, bytes: await makePdf(1) })));
-    const out = await buildReportPackage(parts, meta, { cover: true, toc: true, pageNumbers: true });
+    const parts = await Promise.all(
+      Array.from({ length: 31 }, async (_, i) => ({
+        label: `Parte ${i}`,
+        bytes: await makePdf(1),
+      }))
+    );
+    const out = await buildReportPackage(parts, meta, {
+      cover: true,
+      toc: true,
+      pageNumbers: true,
+    });
     expect((await PDFDocument.load(out)).getPageCount()).toBe(1 + 2 + 31);
   });
   it('arquivo inválido gera mensagem clara', async () => {
-    await expect(buildReportPackage([{ label: 'Laudo', bytes: new Uint8Array([1, 2, 3]) }], meta, { cover: false, toc: false, pageNumbers: false })).rejects.toThrow(/Laudo/);
+    await expect(
+      buildReportPackage(
+        [{ label: 'Laudo', bytes: new Uint8Array([1, 2, 3]) }],
+        meta,
+        { cover: false, toc: false, pageNumbers: false }
+      )
+    ).rejects.toThrow(/Laudo/);
   });
 });
 
@@ -60,25 +85,42 @@ describe('Carimbos e marca d’água', () => {
 });
 
 describe('Fotos de campo', () => {
-  it.each([1, 2, 4, 6])('grade de %i foto(s) cabe na folha sem sobrepor', (n) => {
-    const slots = layoutSlots(n);
-    expect(slots).toHaveLength(n);
-    for (const s of slots) {
-      expect(s.x).toBeGreaterThanOrEqual(0);
-      expect(s.y).toBeGreaterThanOrEqual(0);
-      expect(s.x + s.w).toBeLessThanOrEqual(595.28);
-      expect(s.y + s.h).toBeLessThanOrEqual(841.89);
-    }
-    for (let i = 0; i < slots.length; i++)
-      for (let j = i + 1; j < slots.length; j++) {
-        const a = slots[i], b = slots[j];
-        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-        expect(overlap).toBe(false);
+  it.each([1, 2, 4, 6])(
+    'grade de %i foto(s) cabe na folha sem sobrepor',
+    (n) => {
+      const slots = layoutSlots(n);
+      expect(slots).toHaveLength(n);
+      for (const s of slots) {
+        expect(s.x).toBeGreaterThanOrEqual(0);
+        expect(s.y).toBeGreaterThanOrEqual(0);
+        expect(s.x + s.w).toBeLessThanOrEqual(595.28);
+        expect(s.y + s.h).toBeLessThanOrEqual(841.89);
       }
-  });
+      for (let i = 0; i < slots.length; i++)
+        for (let j = i + 1; j < slots.length; j++) {
+          const a = slots[i],
+            b = slots[j];
+          const overlap =
+            a.x < b.x + b.w &&
+            b.x < a.x + a.w &&
+            a.y < b.y + b.h &&
+            b.y < a.y + a.h;
+          expect(overlap).toBe(false);
+        }
+    }
+  );
   it('5 fotos, 4 por folha = 2 páginas', async () => {
-    const photos = Array.from({ length: 5 }, (_, i) => ({ jpeg: JPEG_1X1, width: 1, height: 1, caption: `Furo ${i}` }));
-    const out = await buildPhotoPdf(photos, { perPage: 4, title: 'Obra', date: '22/12/2026' });
+    const photos = Array.from({ length: 5 }, (_, i) => ({
+      jpeg: JPEG_1X1,
+      width: 1,
+      height: 1,
+      caption: `Furo ${i}`,
+    }));
+    const out = await buildPhotoPdf(photos, {
+      perPage: 4,
+      title: 'Obra',
+      date: '22/12/2026',
+    });
     expect((await PDFDocument.load(out)).getPageCount()).toBe(2);
   });
 });
@@ -88,5 +130,50 @@ describe('Compressão por perfil', () => {
     expect(Object.keys(PROFILES)).toEqual(['email', 'whatsapp', 'arquivo']);
     expect(PROFILES.whatsapp.target!).toBeLessThan(PROFILES.email.target!);
     expect(PROFILES.arquivo.target).toBeNull();
+  });
+});
+
+import { openPdf } from '../support/tools/pdf-open';
+
+describe('PDF protegido (atestados e laudos)', () => {
+  const enc = () =>
+    new Error('Input document to `PDFDocument.load` is encrypted.');
+  it('abre direto quando não há proteção', async () => {
+    expect((await openPdf(await makePdf(2))).getPageCount()).toBe(2);
+  });
+  it('tira a proteção e tenta de novo quando o PDF é criptografado', async () => {
+    const plain = await makePdf(3);
+    let calls = 0;
+    const doc = await openPdf(new Uint8Array([1]), {
+      load: async (b) => {
+        if (++calls === 1) throw enc();
+        return PDFDocument.load(b);
+      },
+      decrypt: async () => plain,
+    });
+    expect(calls).toBe(2);
+    expect(doc.getPageCount()).toBe(3);
+  });
+  it('com senha de abertura, dá mensagem em português', async () => {
+    await expect(
+      openPdf(new Uint8Array([1]), {
+        load: async () => {
+          throw enc();
+        },
+        decrypt: async () => {
+          throw new Error('senha');
+        },
+      })
+    ).rejects.toThrow(/senha para abrir/);
+  });
+  it('outros erros passam sem tentar decifrar', async () => {
+    await expect(
+      openPdf(new Uint8Array([1]), {
+        load: async () => {
+          throw new Error('arquivo quebrado');
+        },
+        decrypt: async () => new Uint8Array(),
+      })
+    ).rejects.toThrow('arquivo quebrado');
   });
 });

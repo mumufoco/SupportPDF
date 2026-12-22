@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { openPdf } from './pdf-open';
 import { winAnsi } from './report-core';
 
 export const READY_PHRASES = [
@@ -21,8 +22,11 @@ export interface StampOptions {
   logo?: { bytes: Uint8Array; kind: 'png' | 'jpg' };
 }
 
-export async function applyStamps(pdf: Uint8Array, o: StampOptions): Promise<Uint8Array> {
-  const doc = await PDFDocument.load(pdf);
+export async function applyStamps(
+  pdf: Uint8Array,
+  o: StampOptions
+): Promise<Uint8Array> {
+  const doc = await openPdf(pdf);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const light = await doc.embedFont(StandardFonts.Helvetica);
   const logo = o.logo
@@ -36,7 +40,10 @@ export async function applyStamps(pdf: Uint8Array, o: StampOptions): Promise<Uin
 
     if (o.watermark.enabled && o.watermark.text.trim()) {
       const text = winAnsi(o.watermark.text.trim());
-      const size = Math.min(80, (width * 0.9) / Math.max(8, text.length) * 1.6);
+      const size = Math.min(
+        80,
+        ((width * 0.9) / Math.max(8, text.length)) * 1.6
+      );
       const tw = font.widthOfTextAtSize(text, size);
       const angle = 45;
       const rad = (angle * Math.PI) / 180;
@@ -59,13 +66,30 @@ export async function applyStamps(pdf: Uint8Array, o: StampOptions): Promise<Uin
       const x = 24;
       const y = height - 24 - 38;
       page.drawRectangle({
-        x, y, width: boxW, height: 38,
-        borderColor: rgb(0.122, 0.616, 0.341), borderWidth: 1.5,
-        color: rgb(1, 1, 1), opacity: 0.9,
+        x,
+        y,
+        width: boxW,
+        height: 38,
+        borderColor: rgb(0.122, 0.616, 0.341),
+        borderWidth: 1.5,
+        color: rgb(1, 1, 1),
+        opacity: 0.9,
       });
-      page.drawText(text, { x: x + 10, y: y + 21, size, font, color: rgb(0.09, 0.51, 0.29) });
+      page.drawText(text, {
+        x: x + 10,
+        y: y + 21,
+        size,
+        font,
+        color: rgb(0.09, 0.51, 0.29),
+      });
       if (o.stamp.date) {
-        page.drawText(winAnsi(o.stamp.date), { x: x + 10, y: y + 8, size: 8, font: light, color: rgb(0.35, 0.39, 0.45) });
+        page.drawText(winAnsi(o.stamp.date), {
+          x: x + 10,
+          y: y + 8,
+          size: 8,
+          font: light,
+          color: rgb(0.35, 0.39, 0.45),
+        });
       }
     }
 
@@ -74,14 +98,22 @@ export async function applyStamps(pdf: Uint8Array, o: StampOptions): Promise<Uin
       const size = 8;
       page.drawText(text, {
         x: (width - light.widthOfTextAtSize(text, size)) / 2,
-        y: 12, size, font: light, color: rgb(0.35, 0.39, 0.45),
+        y: 12,
+        size,
+        font: light,
+        color: rgb(0.35, 0.39, 0.45),
       });
     }
 
     if (logo) {
       const h = 28;
       const w = (logo.width / logo.height) * h;
-      page.drawImage(logo, { x: width - 24 - w, y: height - 24 - h, width: w, height: h });
+      page.drawImage(logo, {
+        x: width - 24 - w,
+        y: height - 24 - h,
+        width: w,
+        height: h,
+      });
     }
   }
   return doc.save();

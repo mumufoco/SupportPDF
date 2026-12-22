@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "support:assets": "node scripts/support-prepare-assets.mjs",
+    "support:fetch": "node scripts/support-fetch-assets.mjs",
     "predev": "node scripts/support-prepare-assets.mjs && node scripts/generate-blog.mjs && node scripts/generate-static-tool-links.mjs",
     "dev": "vite",
     "build": "node scripts/support-prepare-assets.mjs && node scripts/generate-blog.mjs && node scripts/generate-static-tool-links.mjs && tsc && vite build && node scripts/enhance-seo-pages.mjs && NODE_OPTIONS='--max-old-space-size=3072' node scripts/generate-i18n-pages.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-security-headers.mjs && node scripts/apply-indexing-policy.mjs && node scripts/compress-static-assets.mjs && node scripts/seo-audit.mjs",
@@ -78,6 +79,7 @@
     "@fontsource/dancing-script": "^5.2.8",
     "@fontsource/dm-sans": "^5.2.8",
     "@fontsource/great-vibes": "^5.2.8",
+    "@fontsource/inter": "^5.3.2",
     "@fontsource/kalam": "^5.2.8",
     "@fontsource/lato": "^5.2.7",
     "@fontsource/merriweather": "^5.2.11",

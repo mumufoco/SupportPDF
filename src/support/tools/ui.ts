@@ -17,6 +17,9 @@ export interface ToolContext {
   refresh(): void;
 }
 
+/** Erro de limite de tempo (não é um cancelamento do usuário). */
+export class TimeoutError extends Error {}
+
 export interface ToolSpec {
   title: string;
   description: string;
@@ -31,7 +34,11 @@ export interface ToolSpec {
   renderItemExtra?(file: File, host: HTMLElement, ctx: ToolContext): void;
   /** Valida antes de rodar; devolve mensagem de erro ou null. */
   validate?(files: File[]): string | null;
-  run(files: File[], progress: (msg: string) => void): Promise<ToolResult>;
+  run(
+    files: File[],
+    progress: (msg: string) => void,
+    signal: AbortSignal
+  ): Promise<ToolResult>;
 }
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -92,7 +99,10 @@ export function mountTool(spec: ToolSpec): void {
   document.title = `${spec.title} | Support PDF`;
 
   const card = h('div', 'spt-card');
-  card.append(h('h1', 'spt-title', spec.title), h('p', 'spt-desc', spec.description));
+  card.append(
+    h('h1', 'spt-title', spec.title),
+    h('p', 'spt-desc', spec.description)
+  );
 
   let files: File[] = [];
   const input = h('input');
@@ -103,7 +113,10 @@ export function mountTool(spec: ToolSpec): void {
 
   const drop = h('button', 'spt-drop');
   drop.type = 'button';
-  drop.append(h('strong', undefined, spec.dropLabel), h('small', undefined, 'Os arquivos ficam no seu aparelho: nada é enviado.'));
+  drop.append(
+    h('strong', undefined, spec.dropLabel),
+    h('small', undefined, 'Os arquivos ficam no seu aparelho: nada é enviado.')
+  );
   drop.addEventListener('click', () => input.click());
   drop.addEventListener('dragover', (e) => e.preventDefault());
   drop.addEventListener('drop', (e) => {
@@ -119,6 +132,11 @@ export function mountTool(spec: ToolSpec): void {
   const optionsBox = h('div', 'spt-options');
   const runBtn = h('button', 'spt-run', spec.runLabel);
   runBtn.type = 'button';
+  const cancelBtn = h('button', 'spt-cancel', 'Cancelar');
+  cancelBtn.type = 'button';
+  cancelBtn.hidden = true;
+  let controller: AbortController | null = null;
+  cancelBtn.addEventListener('click', () => controller?.abort());
   const status = h('p', 'spt-status');
   status.setAttribute('role', 'status');
   const resultBox = h('div', 'spt-result');
@@ -144,9 +162,17 @@ export function mountTool(spec: ToolSpec): void {
     files.forEach((f, i) => {
       const li = h('li', 'spt-file');
       const head = h('div', 'spt-file-head');
-      head.append(h('span', 'spt-file-name', f.name), h('span', 'spt-file-size', formatBytes(f.size)));
+      head.append(
+        h('span', 'spt-file-name', f.name),
+        h('span', 'spt-file-size', formatBytes(f.size))
+      );
       const btns = h('span', 'spt-file-btns');
-      const mk = (label: string, aria: string, fn: () => void, disabled = false) => {
+      const mk = (
+        label: string,
+        aria: string,
+        fn: () => void,
+        disabled = false
+      ) => {
         const b = h('button', 'spt-mini', label);
         b.type = 'button';
         b.setAttribute('aria-label', aria);
@@ -160,7 +186,12 @@ export function mountTool(spec: ToolSpec): void {
           mk('↓', 'Mover para baixo', () => move(i, 1), i === files.length - 1)
         );
       }
-      btns.append(mk('✕', 'Remover', () => { files.splice(i, 1); renderList(); }));
+      btns.append(
+        mk('✕', 'Remover', () => {
+          files.splice(i, 1);
+          renderList();
+        })
+      );
       head.append(btns);
       li.append(head);
       spec.renderItemExtra?.(f, li, ctx);
@@ -187,14 +218,28 @@ export function mountTool(spec: ToolSpec): void {
     resultBox.hidden = true;
     status.className = 'spt-status';
     status.textContent = 'Processando…';
+    controller = new AbortController();
+    const { signal } = controller;
+    cancelBtn.hidden = false;
     try {
-      const res = await spec.run(files, (m) => (status.textContent = m));
+      const res = await spec.run(
+        files,
+        (m) => (status.textContent = m),
+        signal
+      );
       status.textContent = '';
       showResult(res);
     } catch (e) {
+      if (signal.aborted && !(e instanceof TimeoutError)) {
+        status.className = 'spt-status';
+        status.textContent = 'Cancelado. Nenhum arquivo foi alterado.';
+        return;
+      }
       status.className = 'spt-status spt-error';
       status.textContent = `Não foi possível concluir: ${e instanceof Error ? e.message : String(e)}`;
     } finally {
+      cancelBtn.hidden = true;
+      controller = null;
       runBtn.disabled = files.length === 0;
     }
   });
@@ -210,7 +255,16 @@ export function mountTool(spec: ToolSpec): void {
   }
 
   spec.renderOptions?.(optionsBox, ctx);
-  card.append(drop, input, list, optionsBox, runBtn, status, resultBox);
+  card.append(
+    drop,
+    input,
+    list,
+    optionsBox,
+    runBtn,
+    cancelBtn,
+    status,
+    resultBox
+  );
   root.append(card);
   renderList();
 }

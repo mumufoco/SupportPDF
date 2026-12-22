@@ -158,6 +158,13 @@ function postToHyper(
   });
 }
 
+/** Interrompe a compressão em andamento (encerra o worker do motor). */
+export function cancelHyper(message: string): void {
+  if (hyperWorker) {
+    discardHyperWorker(hyperWorker, new HyperError('engine_error', message));
+  }
+}
+
 export async function compressWithHyper(
   pdf: ArrayBuffer,
   options: HyperWasmOptions

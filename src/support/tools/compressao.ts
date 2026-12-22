@@ -1,12 +1,16 @@
 import { HYPER_PRESETS, normalizeHyperOptions } from 'hyper-compress-wasm';
 import {
+  cancelHyper,
   compressWithHyper,
   targetSizeToBytes,
 } from '../../js/utils/compress.js';
 import { PROFILES } from './profiles';
-import { mountTool, field, select, h, formatBytes } from './ui';
+import { mountTool, field, select, h, formatBytes, TimeoutError } from './ui';
 import { baseName } from './image-utils';
 import { compressionBlankedPages } from './verify-output';
+
+/** Depois disso a compressão é interrompida (arquivos escaneados grandes). */
+export const COMPRESSION_TIME_LIMIT_MS = 3 * 60 * 1000;
 
 const profile = select(
   Object.entries(PROFILES).map(([k, p]) => [k, p.label] as [string, string]),
@@ -43,7 +47,7 @@ mountTool({
     );
     box.append(row, hint);
   },
-  async run(files, progress) {
+  async run(files, progress, signal) {
     const file = files[0];
     const key = profile.value;
     const p = PROFILES[key];
@@ -51,11 +55,40 @@ mountTool({
     const targetBytes = target.value
       ? targetSizeToBytes(Number(target.value), 'mb')
       : undefined;
-    progress('Comprimindo… arquivos grandes podem levar um minuto.');
-    const res = await compressWithHyper(await file.arrayBuffer(), {
-      options,
-      targetSizeBytes: targetBytes,
-    });
+    const started = Date.now();
+    let timedOut = false;
+    const limitMin = Math.round(COMPRESSION_TIME_LIMIT_MS / 60000);
+    const tick = setInterval(() => {
+      const secs = Math.round((Date.now() - started) / 1000);
+      progress(
+        `Comprimindo… ${secs} s (limite de ${limitMin} min). Arquivos escaneados e grandes demoram; você pode cancelar.`
+      );
+      if (Date.now() - started >= COMPRESSION_TIME_LIMIT_MS) {
+        timedOut = true;
+        cancelHyper('Tempo esgotado.');
+      }
+    }, 1000);
+    const onAbort = () => cancelHyper('Cancelado.');
+    signal.addEventListener('abort', onAbort);
+    progress(`Comprimindo… (limite de ${limitMin} min)`);
+    let res;
+    try {
+      res = await compressWithHyper(await file.arrayBuffer(), {
+        options,
+        targetSizeBytes: targetBytes,
+      });
+    } catch (e) {
+      if (timedOut) {
+        throw new TimeoutError(
+          `A compressão passou de ${limitMin} minutos e foi interrompida. Isso é comum em PDFs escaneados e grandes. O original foi mantido: use o perfil Arquivo ou envie o PDF sem comprimir.`
+        );
+      }
+      throw e;
+    } finally {
+      clearInterval(tick);
+      signal.removeEventListener('abort', onAbort);
+    }
+    if (signal.aborted) throw new Error('Cancelado.');
     if (res.signed) {
       throw new Error(
         'O PDF tem assinatura digital; comprimir a invalidaria. Ele foi mantido como está.'

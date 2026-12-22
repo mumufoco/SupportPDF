@@ -1,6 +1,7 @@
+import { selfHostedUrl } from '../../support/self-hosted';
+
 const FONT_CDN =
-  import.meta.env.VITE_EMBEDPDF_FONTS_URL ||
-  'https://cdn.jsdelivr.net/npm/@embedpdf';
+  import.meta.env.VITE_EMBEDPDF_FONTS_URL || selfHostedUrl('wasm/embedpdf');
 
 const CHARSET = {
   ANSI: 0,

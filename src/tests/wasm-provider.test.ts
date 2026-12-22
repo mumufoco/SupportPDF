@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const STORAGE_KEY = 'bentopdf:wasm-providers';
-const CURRENT_PYMUPDF =
-  'https://cdn.jsdelivr.net/npm/@bentopdf/pymupdf-wasm@0.11.16/';
+// SupportPDF: o padrão é hospedado junto da página
+const CURRENT_PYMUPDF = `${location.origin}/wasm/pymupdf/`;
 
 async function loadProvider(stored?: Record<string, string>) {
   localStorage.clear();
@@ -20,37 +20,19 @@ beforeEach(() => {
 });
 
 describe('WasmProvider saved URLs', () => {
-  it('replaces an outdated CDN version saved in the browser with the current one', async () => {
+  it('descarta URLs de CDN salvas por versões antigas e usa o padrão local', async () => {
     const provider = await loadProvider({
       pymupdf: 'https://cdn.jsdelivr.net/npm/@bentopdf/pymupdf-wasm@0.11.14/',
-      ghostscript:
-        'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm@0.1.0/assets/',
+      ghostscript: 'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm/assets/',
       cpdf: 'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.4/dist/',
     });
 
     expect(provider.getUrl('pymupdf')).toBe(CURRENT_PYMUPDF);
     expect(provider.getUrl('ghostscript')).toBe(
-      'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm@0.1.1/assets/'
+      `${location.origin}/wasm/gs/`
     );
-    expect(provider.getUrl('cpdf')).toBe(
-      'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.5/dist/'
-    );
+    expect(provider.getUrl('cpdf')).toBe(`${location.origin}/`);
     expect(provider.isUserConfigured('pymupdf')).toBe(false);
-    expect(storedConfig()).toEqual({});
-  });
-
-  it('replaces an unversioned CDN URL saved by older releases', async () => {
-    const provider = await loadProvider({
-      ghostscript: 'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm/assets/',
-      cpdf: 'https://cdn.jsdelivr.net/npm/coherentpdf/dist/',
-    });
-
-    expect(provider.getUrl('ghostscript')).toBe(
-      'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm@0.1.1/assets/'
-    );
-    expect(provider.getUrl('cpdf')).toBe(
-      'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.5/dist/'
-    );
     expect(storedConfig()).toEqual({});
   });
 

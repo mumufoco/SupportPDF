@@ -5,6 +5,7 @@ import {
 } from './tesseract-language-availability.js';
 
 import { trText } from '../i18n/i18n.js';
+import { selfHostedUrl } from '../../support/self-hosted';
 
 const TESSERACT_ENV_KEYS = [
   'VITE_TESSERACT_WORKER_URL',
@@ -52,6 +53,19 @@ function normalizeFileUrl(url?: string): string | undefined {
 export function resolveTesseractAssetConfig(
   env: TesseractAssetEnv = getDefaultTesseractAssetEnv()
 ): TesseractAssetConfig {
+  // SupportPDF: sem nenhuma variável definida, usa os arquivos hospedados
+  // junto da página (sem CDN). Configuração parcial continua sendo erro.
+  if (
+    !env.VITE_TESSERACT_WORKER_URL &&
+    !env.VITE_TESSERACT_CORE_URL &&
+    !env.VITE_TESSERACT_LANG_URL
+  ) {
+    return {
+      workerPath: selfHostedUrl('wasm/tesseract/worker.min.js'),
+      corePath: selfHostedUrl('wasm/tesseract/core'),
+      langPath: selfHostedUrl('wasm/tesseract/lang'),
+    };
+  }
   return {
     workerPath: normalizeFileUrl(env.VITE_TESSERACT_WORKER_URL),
     corePath: normalizeDirectoryUrl(env.VITE_TESSERACT_CORE_URL),

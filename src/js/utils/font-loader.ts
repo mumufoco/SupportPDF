@@ -6,6 +6,7 @@ import {
 import { needsFontEmbedding } from './freetext-script.js';
 
 import { trText } from '../i18n/i18n.js';
+import { selfHostedUrl } from '../../support/self-hosted';
 
 const fontCache: Map<string, ArrayBuffer> = new Map();
 
@@ -33,7 +34,10 @@ export function resolveFontUrl(
   fontFamily: string,
   env: OcrFontEnv = getDefaultFontEnv()
 ): string {
-  const fontBaseUrl = normalizeFontBaseUrl(env.VITE_OCR_FONT_BASE_URL);
+  // SupportPDF: padrão hospedado junto da página (sem githack)
+  const fontBaseUrl = normalizeFontBaseUrl(
+    env.VITE_OCR_FONT_BASE_URL || selfHostedUrl('wasm/ocr/fonts')
+  );
 
   if (fontBaseUrl) {
     return `${fontBaseUrl}/${getFontAssetFileName(fontFamily)}`;

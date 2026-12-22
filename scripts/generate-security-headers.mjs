@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { existsSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,21 +38,8 @@ function uniq(values) {
   return Array.from(new Set(values.filter(Boolean)));
 }
 
-const DEFAULT_WASM_URLS = {
-  pymupdf: 'https://cdn.jsdelivr.net/npm/@bentopdf/pymupdf-wasm@0.11.16/',
-  gs: 'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm@0.1.1/assets/',
-  cpdf: 'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.5/dist/',
-};
-
-const tesseractPackage = createRequire(import.meta.url)(
-  'tesseract.js/package.json'
-);
-const DEFAULT_TESSERACT_WORKER_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@v${tesseractPackage.version}/dist/worker.min.js`;
-const DEFAULT_TESSERACT_CORE_URL = `https://cdn.jsdelivr.net/npm/tesseract.js-core@v${tesseractPackage.dependencies['tesseract.js-core'].substring(1)}/`;
-
-const DEFAULT_CORS_PROXY_ORIGIN =
-  'https://bentopdf-cors-proxy.bentopdf.workers.dev';
-const DEFAULT_OCR_FONT_CDN_ORIGIN = 'https://rawcdn.githack.com';
+// SupportPDF: sem CDN. Tudo é hospedado junto da página ('self'); só entram
+// origens externas se o operador as configurar por variáveis VITE_* de propósito.
 
 const COMMON_HEADERS = [
   ['X-Frame-Options', 'SAMEORIGIN'],
@@ -75,9 +61,9 @@ function urlOrDefault(value, fallback) {
 
 export function buildSecurityHeaders(env = process.env) {
   const wasmUrls = [
-    urlOrDefault(env.VITE_WASM_PYMUPDF_URL, DEFAULT_WASM_URLS.pymupdf),
-    urlOrDefault(env.VITE_WASM_GS_URL, DEFAULT_WASM_URLS.gs),
-    urlOrDefault(env.VITE_WASM_CPDF_URL, DEFAULT_WASM_URLS.cpdf),
+    urlOrDefault(env.VITE_WASM_PYMUPDF_URL, null),
+    urlOrDefault(env.VITE_WASM_GS_URL, null),
+    urlOrDefault(env.VITE_WASM_CPDF_URL, null),
   ];
   const wasmOrigins = wasmUrls.map(originOf);
 
@@ -87,20 +73,14 @@ export function buildSecurityHeaders(env = process.env) {
     originOf(env.VITE_TESSERACT_LANG_URL),
   ]);
 
-  const corsProxyOrigin =
-    originOf(env.VITE_CORS_PROXY_URL) || DEFAULT_CORS_PROXY_ORIGIN;
+  const corsProxyOrigin = originOf(env.VITE_CORS_PROXY_URL);
 
-  const ocrFontOrigin =
-    originOf(env.VITE_OCR_FONT_BASE_URL) || DEFAULT_OCR_FONT_CDN_ORIGIN;
+  const ocrFontOrigin = originOf(env.VITE_OCR_FONT_BASE_URL);
 
   const scriptSources = uniq([
     ...wasmUrls.map(toScriptSource),
-    toScriptSource(
-      urlOrDefault(env.VITE_TESSERACT_WORKER_URL, DEFAULT_TESSERACT_WORKER_URL)
-    ),
-    toScriptSource(
-      urlOrDefault(env.VITE_TESSERACT_CORE_URL, DEFAULT_TESSERACT_CORE_URL)
-    ),
+    toScriptSource(urlOrDefault(env.VITE_TESSERACT_WORKER_URL, null)),
+    toScriptSource(urlOrDefault(env.VITE_TESSERACT_CORE_URL, null)),
   ]);
   const connectOrigins = uniq([
     ...wasmOrigins,
@@ -110,18 +90,17 @@ export function buildSecurityHeaders(env = process.env) {
   ]);
   const fontOrigins = uniq([ocrFontOrigin]);
 
-  const githubStarsDisabled =
-    env.DISABLE_GITHUB_STARS === 'true' || env.SIMPLE_MODE === 'true';
-  const githubApiSource = githubStarsDisabled ? '' : ' https://api.github.com';
+  // SupportPDF: nunca consulta a API do GitHub
+  const githubApiSource = '';
 
   const directives = [
     `default-src 'self'`,
     `script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob: ${scriptSources.join(' ')}`.trim(),
     `worker-src 'self' blob:`,
-    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
-    `img-src 'self' data: blob: https:`,
-    `font-src 'self' data: https://fonts.gstatic.com ${fontOrigins.join(' ')}`.trim(),
-    `connect-src 'self' blob:${githubApiSource} https://fonts.gstatic.com ${connectOrigins.join(' ')}`.trim(),
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data: blob:`,
+    `font-src 'self' data: ${fontOrigins.join(' ')}`.trim(),
+    `connect-src 'self' blob:${githubApiSource} ${connectOrigins.join(' ')}`.trim(),
     `object-src 'none'`,
     `base-uri 'self'`,
     `frame-src 'self' blob:`,
@@ -132,10 +111,10 @@ export function buildSecurityHeaders(env = process.env) {
   const docsDirectives = [
     `default-src 'self'`,
     `script-src 'self' ${DOCS_INLINE_SCRIPT_HASHES.map((hash) => `'${hash}'`).join(' ')}`,
-    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
-    `img-src 'self' data: blob: https:`,
-    `font-src 'self' data: https://fonts.gstatic.com ${fontOrigins.join(' ')}`.trim(),
-    `connect-src 'self'${githubApiSource} https://fonts.gstatic.com ${connectOrigins.join(' ')}`.trim(),
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data: blob:`,
+    `font-src 'self' data: ${fontOrigins.join(' ')}`.trim(),
+    `connect-src 'self'${githubApiSource} ${connectOrigins.join(' ')}`.trim(),
     `object-src 'none'`,
     `base-uri 'self'`,
     `frame-ancestors 'self'`,

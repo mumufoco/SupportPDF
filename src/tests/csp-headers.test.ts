@@ -43,46 +43,28 @@ function headerRuleCsp(file: string, source: string): string | undefined {
 describe('CSP script-src', () => {
   const scriptSrc = directive(defaults.csp, 'script-src');
 
-  it('allows jsDelivr only through version-pinned package prefixes', () => {
-    const jsdelivr = scriptSrc.filter((s) => s.includes('cdn.jsdelivr.net'));
-    expect(jsdelivr.length).toBeGreaterThan(0);
-    for (const source of jsdelivr) {
-      expect(source.startsWith('https://cdn.jsdelivr.net/npm/'), source).toBe(
-        true
-      );
-      expect(source.endsWith('/'), source).toBe(true);
-      expect(source).toMatch(/@v?\d+\.\d+\.\d+\//);
+  it('SupportPDF: não libera nenhum CDN nem origem externa por padrão', () => {
+    expect(scriptSrc).toEqual([
+      "'self'",
+      "'wasm-unsafe-eval'",
+      "'unsafe-eval'",
+      'blob:',
+    ]);
+    for (const name of ['connect-src', 'font-src', 'img-src', 'style-src']) {
+      const sources = directive(defaults.csp, name);
+      expect(
+        sources.filter((s) => s.startsWith('http')),
+        name
+      ).toEqual([]);
     }
+    expect(defaults.csp).not.toContain('jsdelivr');
+    expect(defaults.csp).not.toContain('github');
   });
 
-  it('covers every script the app loads from its default CDN URLs', () => {
+  it('SupportPDF: scripts WASM padrão são servidos pela própria origem', () => {
     const { pymupdf, ghostscript, cpdf } = WasmProvider.getAllProviders();
-    const tesseract = JSON.parse(
-      read('node_modules/tesseract.js/package.json')
-    ) as { version: string; dependencies: Record<string, string> };
-    const core = tesseract.dependencies['tesseract.js-core'].substring(1);
-    const urls = [
-      `${pymupdf}dist/index.js`,
-      `${pymupdf}assets/pyodide.js`,
-      `${pymupdf}assets/pyodide.asm.js`,
-      `${ghostscript}gs.js`,
-      `${cpdf}coherentpdf.browser.min.js`,
-      `https://cdn.jsdelivr.net/npm/tesseract.js@v${tesseract.version}/dist/worker.min.js`,
-      `https://cdn.jsdelivr.net/npm/tesseract.js-core@v${core}/tesseract-core-simd-lstm.wasm.js`,
-    ];
-    for (const url of urls) {
-      expect(allowedBy(scriptSrc, url), url).toBe(true);
-    }
-  });
-
-  it('rejects arbitrary jsDelivr packages and GitHub repos', () => {
-    for (const url of [
-      'https://cdn.jsdelivr.net/gh/attacker/repo@main/x.js',
-      'https://cdn.jsdelivr.net/npm/evil-package@1.0.0/x.js',
-      'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.6/dist/coherentpdf.browser.min.js',
-      'https://cdn.jsdelivr.net/combine/npm/evil@1',
-    ]) {
-      expect(allowedBy(scriptSrc, url), url).toBe(false);
+    for (const url of [pymupdf, ghostscript, cpdf]) {
+      expect(new URL(url!).origin).toBe(location.origin);
     }
   });
 

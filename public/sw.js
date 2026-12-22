@@ -8,7 +8,8 @@
 const CACHE_VERSION = 'bentopdf-v13';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
-const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
+// SupportPDF: nenhum CDN confiável; tudo é hospedado junto da página
+const trustedCdnOrigins = new Set();
 
 const getBasePath = () => {
   const scope = self.registration?.scope || self.location.href;

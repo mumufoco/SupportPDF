@@ -78,7 +78,9 @@ function formatDate(iso) {
 }
 
 function parsePost(file) {
-  const raw = fs.readFileSync(path.join(POSTS_DIR, file), 'utf-8');
+  const raw = fs
+    .readFileSync(path.join(POSTS_DIR, file), 'utf-8')
+    .replace(/\r\n/g, '\n'); // Windows (autocrlf)
   if (/[—–]/.test(raw)) {
     throw new Error(
       `${file}: contains an em or en dash, which the house style forbids`

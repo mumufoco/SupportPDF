@@ -61,3 +61,6 @@ bentopdf-pymupdf-wasm/
 /security-headers-docs.conf
 /dist-*.zip
 /docs/.vitepress/cache/
+
+# SupportPDF: arquivos hospedados, gerados por scripts/support-prepare-assets.mjs
+public/wasm/

@@ -47,13 +47,17 @@ describe('tesseract-runtime', () => {
     expect(hasCompleteTesseractOverrides(config)).toBe(true);
   });
 
-  it('returns logger-only options when no self-hosted OCR assets are configured', () => {
+  it('SupportPDF: sem variáveis, usa os arquivos de OCR hospedados junto da página', () => {
     const logger = vi.fn();
+    const options = buildTesseractWorkerOptions(logger, {});
 
-    expect(buildTesseractWorkerOptions(logger, {})).toEqual({ logger });
-    expect(
-      hasConfiguredTesseractOverrides(resolveTesseractAssetConfig({}))
-    ).toBe(false);
+    expect(options).toEqual({
+      logger,
+      workerPath: `${location.origin}/wasm/tesseract/worker.min.js`,
+      corePath: `${location.origin}/wasm/tesseract/core`,
+      langPath: `${location.origin}/wasm/tesseract/lang`,
+      gzip: true,
+    });
   });
 
   it('throws on partial OCR asset configuration', () => {

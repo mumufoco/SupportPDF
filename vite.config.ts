@@ -232,10 +232,7 @@ function createLanguageMiddleware(isDev: boolean): Connect.NextHandleFunction {
 
 function buildCorsProxyAllowedHosts(): Set<string> {
   const hosts = new Set<string>([
-    'cdn.jsdelivr.net',
-    'fonts.googleapis.com',
-    'fonts.gstatic.com',
-    'bentopdf-cors-proxy.bentopdf.workers.dev',
+    // SupportPDF: sem CDN nem proxy do BentoPDF; só carimbo de tempo (opcional)
     'timestamp.digicert.com',
     'timestamp.sectigo.com',
     'ts.ssl.com',
@@ -685,11 +682,8 @@ export default defineConfig(({ command }) => {
     (command === 'serve' || process.env.INCLUDE_DOCS === 'true')
       ? '/docs/'
       : 'https://www.bentopdf.com/docs';
-  const showAds =
-    command === 'serve' ||
-    ['bentopdf.com', 'www.bentopdf.com'].includes(
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ''
-    );
+  // SupportPDF: nunca exibe anúncios (o BentoPDF os mostra em dev e no site oficial)
+  const showAds = false;
 
   if (USE_CDN) {
     console.log('[Vite] Using CDN for WASM files (with local fallback)');
@@ -736,7 +730,7 @@ export default defineConfig(({ command }) => {
     define: {
       __SIMPLE_MODE__: JSON.stringify(process.env.SIMPLE_MODE === 'true'),
       __DISABLE_GITHUB_STARS__: JSON.stringify(
-        process.env.DISABLE_GITHUB_STARS === 'true'
+        process.env.DISABLE_GITHUB_STARS !== 'false'
       ),
       __BRAND_NAME__: JSON.stringify(process.env.VITE_BRAND_NAME || ''),
       __DISABLED_TOOLS__: JSON.stringify(

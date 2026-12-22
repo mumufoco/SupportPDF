@@ -1,4 +1,5 @@
 import { trHtml, trText } from '../i18n/i18n.js';
+import { selfHostedUrl } from '../../support/self-hosted';
 export type WasmPackage = 'pymupdf' | 'ghostscript' | 'cpdf';
 
 interface WasmProviderConfig {
@@ -10,9 +11,10 @@ interface WasmProviderConfig {
 const STORAGE_KEY = 'bentopdf:wasm-providers';
 
 const CDN_DEFAULTS: Record<WasmPackage, string> = {
-  pymupdf: 'https://cdn.jsdelivr.net/npm/@bentopdf/pymupdf-wasm@0.11.16/',
-  ghostscript: 'https://cdn.jsdelivr.net/npm/@bentopdf/gs-wasm@0.1.1/assets/',
-  cpdf: 'https://cdn.jsdelivr.net/npm/coherentpdf@2.5.5/dist/',
+  // SupportPDF: hospedado junto da página (sem CDN)
+  pymupdf: selfHostedUrl('wasm/pymupdf/'),
+  ghostscript: selfHostedUrl('wasm/gs/'),
+  cpdf: selfHostedUrl(''),
 };
 
 function envOrDefault(envVar: string | undefined, fallback: string): string {
@@ -59,6 +61,7 @@ const BUILTIN_TRUSTED_HOSTS = collectBuiltinTrustedHosts();
 
 function isOutdatedCdnPin(packageName: WasmPackage, url: string): boolean {
   const current = CDN_DEFAULTS[packageName];
+  if (!current.includes('@')) return false;
   const packageUrl = current.slice(0, current.lastIndexOf('@'));
   return (
     url !== current &&

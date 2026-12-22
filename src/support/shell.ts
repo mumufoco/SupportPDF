@@ -12,6 +12,7 @@ import './support-tokens.css';
 import './shell.css';
 import { categories } from '../js/config/tools.js';
 import { onPageReady, hasKey, t, rewriteLinks } from '../js/i18n/i18n.js';
+import { setupBridge } from './bridge';
 import { BRAND_NAME, COMPANY_NAME, SOURCE_CODE_URL } from './config';
 import {
   SUPPORT_CATEGORIES,
@@ -31,6 +32,8 @@ interface ShellTool {
   category: string;
   haystack: string;
 }
+
+setupBridge();
 
 function collectTools(): ShellTool[] {
   const seen = new Map<string, ShellTool>();

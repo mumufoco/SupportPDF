@@ -77,6 +77,9 @@ export function buildSecurityHeaders(env = process.env) {
 
   const ocrFontOrigin = originOf(env.VITE_OCR_FONT_BASE_URL);
 
+  // SupportPDF: backend privado da ponte híbrida (desligado se vazio)
+  const supportServerOrigin = originOf(env.VITE_SUPPORT_SERVER_URL);
+
   const scriptSources = uniq([
     ...wasmUrls.map(toScriptSource),
     toScriptSource(urlOrDefault(env.VITE_TESSERACT_WORKER_URL, null)),
@@ -87,6 +90,7 @@ export function buildSecurityHeaders(env = process.env) {
     ...tesseractOrigins,
     corsProxyOrigin,
     ocrFontOrigin,
+    supportServerOrigin,
   ]);
   const fontOrigins = uniq([ocrFontOrigin]);
 

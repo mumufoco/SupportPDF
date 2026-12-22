@@ -1885,3 +1885,21 @@ details > summary .icon {
   gap: 0.25rem;
   padding: 0.25rem 0;
 }
+
+/* SupportPDF: remapeia a paleta do Tailwind usada pelo BentoPDF para o tema
+   escuro do SupportERP 2.0 (índigo vira verde; cinzas viram os do ERP). */
+@theme {
+  --font-sans: 'Inter', 'Inter var', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-gray-900: #0e1316;
+  --color-gray-800: #161c20;
+  --color-gray-700: #262e34;
+  --color-gray-600: #333d44;
+  --color-gray-500: #6b757e;
+  --color-gray-400: #98a2ab;
+  --color-indigo-300: #7ddba4;
+  --color-indigo-400: #3fc079;
+  --color-indigo-500: #2cba6c;
+  --color-indigo-600: #1f9d57;
+  --color-indigo-700: #17834a;
+}

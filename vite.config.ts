@@ -429,7 +429,7 @@ function languageRedirectPlugin(): Plugin {
                 (lang) => lang !== 'en'
               ).join(','),
               'data-default-language':
-                process.env.VITE_DEFAULT_LANGUAGE || 'en',
+                process.env.VITE_DEFAULT_LANGUAGE || 'pt',
             },
             injectTo: 'head-prepend',
           },
@@ -674,6 +674,25 @@ function rewriteHtmlPathsPlugin(): Plugin {
   };
 }
 
+// SupportPDF: injeta a casca Support (menu, busca, rodapé) em todas as páginas.
+function supportShellPlugin(): Plugin {
+  return {
+    name: 'support-shell',
+    transformIndexHtml: {
+      order: 'pre',
+      handler() {
+        return [
+          {
+            tag: 'script',
+            attrs: { type: 'module', src: '/src/support/shell.ts' },
+            injectTo: 'body',
+          },
+        ];
+      },
+    },
+  };
+}
+
 export default defineConfig(({ command }) => {
   const USE_CDN = process.env.VITE_USE_CDN === 'true';
   const baseUrl = (process.env.BASE_URL || '/').replace(/\/?$/, '/');
@@ -711,6 +730,7 @@ export default defineConfig(({ command }) => {
           showAds,
         },
       }),
+      supportShellPlugin(),
       languageRouterPlugin(),
       devPageTranslationsPlugin(),
       languageRedirectPlugin(),

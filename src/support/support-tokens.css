@@ -1,0 +1,57 @@
+/* SupportPDF: tokens visuais copiados de erp-tokens.css do SupportERP 2.0.
+   Só os valores; sem ligação com o código do ERP. */
+:root,
+[data-theme='light'] {
+  --erp-primary: #1f9d57;
+  --erp-primary-dark: #17834a;
+  --erp-primary-light: rgba(31, 157, 87, 0.12);
+  --erp-danger: #e5484d;
+  --erp-warning: #c98a05;
+  --erp-info: #2f6fed;
+  --erp-bg-page: #f4f6f8;
+  --erp-bg-surface: #ffffff;
+  --erp-bg-soft: #f8fafc;
+  --erp-text-primary: #18202b;
+  --erp-text-secondary: #5a6472;
+  --erp-text-muted: #8a93a0;
+  --erp-border: #e4e8ed;
+  --erp-border-soft: #eef1f4;
+  --erp-sidebar-bg: #11161a;
+  --erp-sidebar-elevate: #171d23;
+  --erp-sidebar-text: #aab4bd;
+  --erp-sidebar-accent: #3fc079;
+  --erp-radius-sm: 7px;
+  --erp-radius-input: 9px;
+  --erp-radius-md: 10px;
+  --erp-radius-lg: 14px;
+  --erp-radius-xl: 18px;
+  --erp-radius-full: 999px;
+  --erp-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --erp-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --erp-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --erp-shadow-primary: 0 4px 12px rgba(31, 157, 87, 0.25);
+  --erp-ux-focus-ring: 0 0 0 3px rgba(31, 157, 87, 0.22);
+  --erp-layout-sidebar-width: 270px;
+  --erp-layout-header-height: 72px;
+  --erp-transition: 160ms ease;
+  --erp-font-sans: 'Inter', 'Inter var', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* O núcleo do BentoPDF é escuro: usamos o tema escuro do próprio ERP. */
+[data-theme='dark'],
+body.sp-shell {
+  --erp-primary: #2cba6c;
+  --erp-primary-dark: #25ab61;
+  --erp-primary-light: rgba(44, 186, 108, 0.16);
+  --erp-bg-page: #0e1316;
+  --erp-bg-surface: #161c20;
+  --erp-bg-header: #131a1e;
+  --erp-bg-soft: #11181c;
+  --erp-text-primary: #e7ebee;
+  --erp-text-secondary: #98a2ab;
+  --erp-text-muted: #6b757e;
+  --erp-border: #262e34;
+  --erp-border-soft: #20272c;
+  --erp-ux-focus-ring: 0 0 0 3px rgba(44, 186, 108, 0.24);
+  --erp-shadow-primary: 0 4px 12px rgba(44, 186, 108, 0.28);
+}

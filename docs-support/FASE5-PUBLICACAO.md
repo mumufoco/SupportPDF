@@ -80,4 +80,4 @@ for privado).
   repositório novo. O suporte do GitHub não conseguiu remover a referência.
 - `SOURCE_CODE_URL` preenchido com o endereço do repositório.
 - Ponto jurídico: liberado pelo Murillo (detalhes do parecer não registrados aqui).
-- Dependabot: continua pendente de desativar em Settings → Code security.
+- Dependabot: desativado em 22/12/2026 (alertas e correções de segurança já estavam desligados no GitHub; removido `.github/dependabot.yml`, que gerava os PRs de versão).

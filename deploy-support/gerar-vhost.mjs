@@ -14,7 +14,7 @@ let block = src.slice(start, src.lastIndexOf('}')).trimEnd();
 
 block = block
   .replace(/\n\s*listen[^\n]*;/g, '')
-  .replace(/server_name\s+[^;]+;/, `listen 80;\n        server_name supportpdf.local;\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;`)
+  .replace(/server_name\s+[^;]+;/, `listen 80;\n        types { application/javascript mjs; }\n        server_name supportpdf.local;\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;`)
   .replace(/root\s+[^;]+;/, `root ${root};`)
   .replaceAll('/etc/nginx/security-headers', `${conf}/security-headers`)
   .replace(/include \/etc\/nginx\/tmp\/noindex\*\.conf;/g, 'add_header X-Robots-Tag "noindex, nofollow" always;')

@@ -11,7 +11,7 @@ executado sem aprovação do Murillo.
    (privada) para o servidor, com permissão 600, e criar o apelido
    `github.com-supportpdf` no `~/.ssh/config` dele. A pública já está cadastrada
    como deploy key somente leitura.
-3. **Node 20+ e nginx** no servidor (ou montar o `dist` aqui e enviar só ele).
+3. **Servidor real (aaPanel, Ubuntu 24.04, nginx 1.30).** Publicado em 22/12/2026 com build feito no computador e envio por `tar` via SSH para `/www/wwwroot/supportpdf.local/{dist,conf}`; site em `/www/server/panel/vhost/nginx/supportpdf.local.conf`. No Git Bash use `MSYS_NO_PATHCONV=1` ao gerar o site.
 
 ## Passos
 ```sh

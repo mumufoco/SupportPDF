@@ -3,6 +3,10 @@
  * aviso AGPL. Injetada em todas as páginas pelo plugin de vite.config.ts e
  * aplicada por cima do BentoPDF, sem editar as telas dele.
  */
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import './support-tokens.css';
 import './shell.css';
 import { categories } from '../js/config/tools.js';

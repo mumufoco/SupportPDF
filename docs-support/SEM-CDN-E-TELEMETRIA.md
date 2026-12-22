@@ -21,12 +21,15 @@ Os arquivos de `public/wasm/` são **gerados** por `npm run support:assets` (rod
 `dev` e `build`), a partir de `bentopdf-airgap-bundle/` e `node_modules/`. Ficam fora do Git.
 O script não baixa nada da internet.
 
-## Ainda faltam (precisam de download aprovado)
+## Dados baixados uma vez (aprovado em 22/12/2026)
 
-1. `public/wasm/tesseract/lang/eng.traineddata.gz` e `por.traineddata.gz`: sem eles o **OCR não funciona**.
-2. `public/wasm/embedpdf/`: fontes Noto do editor de PDF (pacotes `@embedpdf/fonts-*` do npm).
-3. `public/wasm/ocr/fonts/`: fontes do OCR para idiomas não latinos.
-4. Inter (fonte do visual Support) para a Fase 1.
+`npm run support:fetch` (versões fixas, `npm pack`, sem executar scripts) baixa para `public/wasm/`:
+dados do OCR `eng` e `por` (4.0.0_best_int), fontes do editor (`@embedpdf/fonts-*@1.0.0`, ~150 MB, com CJK,
+árabe e hebraico) e a fonte Latin do OCR (Noto Sans, tirada do mesmo pacote). A Inter entrou como dependência
+npm (`@fontsource/inter`, OFL-1.1) e é empacotada pelo Vite.
+
+Ainda não baixadas: fontes do OCR para idiomas não latinos (`public/wasm/ocr/fonts/`) e dados de OCR de
+outros idiomas; sem elas, OCR de japonês, chinês, árabe etc. não gera a camada de texto. Pedir quando necessário.
 
 ## CSP padrão
 

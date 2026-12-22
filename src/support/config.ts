@@ -3,7 +3,7 @@ export const BRAND_NAME = 'Support PDF';
 export const COMPANY_NAME = 'Support Solo Sondagens';
 
 /**
- * Endereço do código-fonte exigido pela AGPL-3.0. Fica vazio até a Fase 5
- * (abertura pública do repositório); então o rodapé mostra "em breve".
+ * Endereço do código-fonte exigido pela AGPL-3.0. Preenchido na Fase 5
+ * (abertura pública do repositório, 22/12/2026).
  */
-export const SOURCE_CODE_URL = '';
+export const SOURCE_CODE_URL = 'https://github.com/mumufoco/SupportPDF';

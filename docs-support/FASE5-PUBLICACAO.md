@@ -72,3 +72,12 @@ for privado).
 - **Dependabot:** desativar em Settings → Code security (pendente, do Murillo).
 - **Ainda não publicado.** `SOURCE_CODE_URL` segue vazio de propósito: preencher
   só no momento da publicação, junto com o rebuild e o envio ao servidor.
+
+## Decisão final em 22/12/2026
+
+- O Murillo **aceitou o risco** da referência oculta `refs/pull/1/head` (commits
+  antigos com e-mail pessoal) e mandou publicar o repositório atual, sem criar um
+  repositório novo. O suporte do GitHub não conseguiu remover a referência.
+- `SOURCE_CODE_URL` preenchido com o endereço do repositório.
+- Ponto jurídico: liberado pelo Murillo (detalhes do parecer não registrados aqui).
+- Dependabot: continua pendente de desativar em Settings → Code security.

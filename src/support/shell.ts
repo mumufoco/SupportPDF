@@ -3,6 +3,7 @@
  * aviso AGPL. Injetada em todas as páginas pelo plugin de vite.config.ts e
  * aplicada por cima do BentoPDF, sem editar as telas dele.
  */
+import '@phosphor-icons/web/regular';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -20,6 +21,7 @@ import {
   toolKeyFromName,
 } from './categories';
 import logoUrl from './brand/logo.svg?url';
+import { SUPPORT_TOOLS } from './tools/registry';
 
 interface ShellTool {
   id: string;
@@ -49,6 +51,16 @@ function collectTools(): ShellTool[] {
         haystack: normalizeSearch(`${name} ${tool.name} ${tool.id}`),
       });
     }
+  }
+  for (const st of SUPPORT_TOOLS) {
+    seen.set(st.id, {
+      id: st.id,
+      name: st.name,
+      href: `${import.meta.env.BASE_URL}${st.id}.html`,
+      icon: st.icon,
+      category: 'support',
+      haystack: normalizeSearch(`${st.name} ${st.subtitle} ${st.id}`),
+    });
   }
   return [...seen.values()];
 }

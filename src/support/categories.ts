@@ -55,7 +55,12 @@ const EXPLICIT: Record<string, string[]> = {
 };
 
 /** Ferramentas exclusivas da Support entram aqui na Fase 2. */
-export const SUPPORT_OWN_TOOLS: string[] = [];
+export const SUPPORT_OWN_TOOLS: string[] = [
+  'support-relatorio',
+  'support-carimbos',
+  'support-fotos',
+  'support-compressao',
+];
 
 export function categoryOfTool(id: string): string {
   if (SUPPORT_OWN_TOOLS.includes(id)) return 'support';

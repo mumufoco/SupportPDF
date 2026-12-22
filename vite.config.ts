@@ -843,6 +843,11 @@ export default defineConfig(({ command }) => {
           'pdf-security': resolve(__dirname, 'pdf-security.html'),
           'pdf-merge-split': resolve(__dirname, 'pdf-merge-split.html'),
           // Tool Pages
+          // SupportPDF: ferramentas exclusivas da Support
+          'support-relatorio': resolve(__dirname, 'src/pages/support-relatorio.html'),
+          'support-carimbos': resolve(__dirname, 'src/pages/support-carimbos.html'),
+          'support-fotos': resolve(__dirname, 'src/pages/support-fotos.html'),
+          'support-compressao': resolve(__dirname, 'src/pages/support-compressao.html'),
           bookmark: resolve(__dirname, 'src/pages/bookmark.html'),
           'table-of-contents': resolve(
             __dirname,

@@ -1,4 +1,4 @@
-<p align="center"><img src="public/images/favicon-no-bg.svg" width="80" alt="Support PDF"></p>
+<p align="center"><img src="src/support/brand/logo-completa.png" width="260" alt="SupportPDF - Transformando informações em documentos confiáveis"></p>
 
 <h1 align="center">Support PDF</h1>
 

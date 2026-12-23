@@ -21,7 +21,7 @@ import {
   toolKeyFromId,
   toolKeyFromName,
 } from './categories';
-import logoUrl from './brand/logo.svg?url';
+import logoUrl from './brand/logo-horizontal.png?url';
 import { SUPPORT_TOOLS } from './tools/registry';
 
 interface ShellTool {
@@ -102,10 +102,11 @@ function buildShell() {
   brand.href = base;
   const logo = el('img');
   logo.src = logoUrl;
-  logo.alt = '';
-  logo.width = 32;
-  logo.height = 32;
-  brand.append(logo, el('span', 'sp-brand-name', BRAND_NAME));
+  logo.alt = BRAND_NAME;
+  logo.height = 34;
+  logo.width = 142;
+  brand.setAttribute('aria-label', BRAND_NAME);
+  brand.append(logo);
   aside.append(brand);
 
   const nav = el('nav', 'sp-nav');

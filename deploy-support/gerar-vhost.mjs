@@ -1,7 +1,7 @@
 // Gera os arquivos de site do nginx do servidor interno a partir do nginx.conf
 // do projeto (regras de idioma, cache e wasm). Uso:
 //   node deploy-support/gerar-vhost.mjs [raiz-do-site] [rede-permitida] [dominio]
-// Padrões: /www/wwwroot/supportpdf.local/dist, 192.168.0.0/16 e
+// Padrões: /www/wwwroot/supportpdf.local/dist, acesso aberto ("todos"; passe uma rede, ex. 192.168.0.0/16, para restringir) e
 // pdf.supportsondagens.com.br. Saídas em deploy-support/:
 //   supportpdf.local.conf  -> http, nome supportpdf.local
 //   pdf-https.conf         -> https (certificado do aaPanel) + redirecionamento
@@ -9,8 +9,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = process.argv[2] || '/www/wwwroot/supportpdf.local/dist';
-const lan = process.argv[3] || '192.168.0.0/16';
+const lan = process.argv[3] || 'todos';
 const domain = process.argv[4] || 'pdf.supportsondagens.com.br';
+// 'todos' deixa o site aberto (interno e externo); qualquer outro valor restringe à rede informada.
+const access =
+  lan === 'todos'
+    ? ''
+    : `\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;`;
 const conf = root.replace(/\/dist\/?$/, '') + '/conf';
 const cert = `/www/server/panel/vhost/cert/${domain}`;
 
@@ -24,7 +29,7 @@ function make(listen, name, extra = '') {
     .replace(/\n\s*listen[^\n]*;/g, '')
     .replace(
       /server_name\s+[^;]+;/,
-      `${listen}\n        include /www/server/nginx/conf/mime.types;\n        types { application/javascript mjs; }\n        server_name ${name};\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;${extra}`
+      `${listen}\n        include /www/server/nginx/conf/mime.types;\n        types { application/javascript mjs; }\n        server_name ${name};${access}${extra}`
     )
     .replace(/root\s+[^;]+;/, `root ${root};`)
     .replaceAll('/etc/nginx/security-headers', `${conf}/security-headers`)

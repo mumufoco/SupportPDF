@@ -125,6 +125,6 @@ contribuidores, e às bibliotecas de código aberto que ele usa (pdf-lib, PDF.js
 
 ## Segurança
 
-Para relatar uma vulnerabilidade, **não abra uma issue pública**: entre em contato com a Support Solo Sondagens
-pelo site [supportsondagens.com.br](https://supportsondagens.com.br). O arquivo [`SECURITY.md`](SECURITY.md) é
-o do BentoPDF e trata do projeto de origem.
+Para relatar uma vulnerabilidade, **não abra uma issue pública**: use a aba _Security_ do repositório
+("Report a vulnerability") ou fale com a Support Solo Sondagens pelo site
+[supportsondagens.com.br](https://supportsondagens.com.br). Veja [`SECURITY.md`](SECURITY.md).

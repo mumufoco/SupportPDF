@@ -3,6 +3,8 @@
 Estado: **instalado no servidor em 23/12/2026** (serviço `supportpdf-tsa-proxy`, porta local 8791, trecho `conf/tsa-proxy.conf` incluído no vhost HTTPS). Testado de ponta a ponta: um pedido de 59 bytes (só o hash) via `https://<dominio>/tsa-proxy` voltou como carimbo "Granted" da FreeTSA.
 Sem proxy (build sem `TSA_PROXY=1`), a ferramenta "Carimbo de data e hora" mostra "indisponível" com explicação.
 
+Testado também no site real (23/12/2026): a ferramenta enviou 59 bytes ao `/tsa-proxy`, recebeu `application/timestamp-reply` e baixou o PDF carimbado. No Windows (Git Bash) o build converteria `/tsa-proxy` em `C:/Program Files/Git/tsa-proxy`; o `build-support.sh` já evita isso e falha se o caminho errado for embutido.
+
 Atenção: a porta 8787 já é usada por outro serviço Node do servidor; por isso o proxy usa a **8791**. Antes de mudar a porta, conferir com `ss -ltn`.
 
 ## Por que um proxy e por que em Node

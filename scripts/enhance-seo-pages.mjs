@@ -14,7 +14,7 @@ const SITE_URL = (process.env.SITE_URL || 'https://www.bentopdf.com').replace(
   ''
 );
 
-const FALLBACK_SOCIAL_IMAGE = '/images/og-tools.png';
+const FALLBACK_SOCIAL_IMAGE = '/images/og-support.png';
 
 function listTopLevelHtml() {
   return fs
@@ -110,8 +110,8 @@ function injectWebsiteSchema(document) {
   script.textContent = serializeJsonLd({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'BentoPDF',
-    alternateName: ['Bento PDF', 'BentoPDF.com'],
+    name: 'SupportPDF',
+    alternateName: ['Support PDF'],
     url: `${SITE_URL}/`,
   });
   document.body.appendChild(script);

@@ -49,3 +49,7 @@ Em uma atualização por tag, são os que podem dar conflito:
 - **GitHub:** os fluxos foram movidos para `.github/workflows-desativados/` e o `dependabot.yml` foi removido.
 - **Novos, só da Support:** as páginas `src/pages/support-*.html` e os scripts `scripts/support-*.mjs`.
 - **`README.md`:** reescrito para o Support PDF.
+
+- `index.html`: título, descrição, canonical, Open Graph e Twitter trocados para a Support (sem @BentoPDF); imagem social `public/images/og-support.png`.
+- `scripts/generate-i18n-pages.mjs` e `scripts/enhance-seo-pages.mjs`: nome da organização/site e imagem social padrão da Support.
+- `scripts/support-rebrand-meta.mjs` (novo): limpa a marca Bento do `<head>` e do JSON-LD de todo o `dist`. Rodar sempre pelo `deploy-support/build-support.sh`, que define `SITE_URL` (canonical e noindex).

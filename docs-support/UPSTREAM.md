@@ -1,12 +1,12 @@
 # Origem (upstream) do SupportPDF
 
-| Item | Valor |
-|---|---|
-| Projeto de origem | BentoPDF (`alam00000/bentopdf`) |
-| Remoto | `upstream` = `https://github.com/alam00000/bentopdf.git` (somente leitura) |
-| Versão de partida | **v2.8.12** (tag `v2.8.12`, commit `f1d685bc`) |
-| Licença | **AGPL-3.0-only** (`LICENSE` e `package.json`, campo `license`) |
-| Opção comercial | O autor oferece licença comercial (ver `COMMERCIAL-LICENSE.md` e `licensing.html`). Não contratada. |
+| Item              | Valor                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| Projeto de origem | BentoPDF (`alam00000/bentopdf`)                                                                     |
+| Remoto            | `upstream` = `https://github.com/alam00000/bentopdf.git` (somente leitura)                          |
+| Versão de partida | **v2.8.12** (tag `v2.8.12`, commit `f1d685bc`)                                                      |
+| Licença           | **AGPL-3.0-only** (`LICENSE` e `package.json`, campo `license`)                                     |
+| Opção comercial   | O autor oferece licença comercial (ver `COMMERCIAL-LICENSE.md` e `licensing.html`). Não contratada. |
 
 ## Por que partimos de uma tag e não do `main`
 
@@ -35,3 +35,17 @@ Sempre por **tag**, nunca pelo `main`:
   `.github/workflows-desativados/`), chamadas externas de telemetria.
 - Documentos da Support não vão em `docs/` (é o VitePress do BentoPDF); ficam em `docs-support/`.
 - Nenhum segredo, chave ou endereço interno no repositório (o histórico será público na Fase 5).
+
+## Arquivos do BentoPDF alterados pela Support
+
+Fora de `src/support/`, `docs-support/` e `deploy-support/`, estes arquivos do BentoPDF foram mexidos.
+Em uma atualização por tag, são os que podem dar conflito:
+
+- **Compressão:** `src/js/utils/compress.ts` (função `cancelHyper`, que encerra o motor de compressão para o botão Cancelar e o limite de tempo).
+- **Sem CDN, fontes e wasm locais:** `src/js/config/editor-fonts.ts`, `src/js/utils/font-loader.ts`, `src/js/utils/tesseract-runtime.ts`, `src/js/utils/wasm-provider.ts`.
+- **Build e cabeçalhos de segurança:** `vite.config.ts`, `package.json`, `package-lock.json`, `scripts/generate-blog.mjs`, `scripts/generate-security-headers.mjs`, `public/sw.js`, `.htaccess`, `serve.json`, `vercel.json`, `.gitignore`.
+- **Estilo:** `src/css/styles.css`.
+- **Testes ajustados:** `csp-headers`, `font-loader`, `tesseract-runtime`, `wasm-provider`.
+- **GitHub:** os fluxos foram movidos para `.github/workflows-desativados/` e o `dependabot.yml` foi removido.
+- **Novos, só da Support:** as páginas `src/pages/support-*.html` e os scripts `scripts/support-*.mjs`.
+- **`README.md`:** reescrito para o Support PDF.

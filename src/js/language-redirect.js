@@ -33,6 +33,10 @@
   }
 
   function detect() {
+    // SupportPDF: o idioma padrão do site vale para todos (o navegador em inglês não
+    // manda para a versão em inglês); quem escolher outro idioma fica com a escolha.
+    if (fallback !== 'en' && languages.indexOf(fallback) !== -1)
+      return fallback;
     var preferred = window.navigator.languages || [window.navigator.language];
     for (var i = 0; i < preferred.length; i++) {
       if (!preferred[i]) continue;

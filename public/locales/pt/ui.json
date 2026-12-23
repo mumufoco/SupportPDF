@@ -712,7 +712,7 @@
   "Indexing PDF 1 page {{pageNumber}} of {{totalPages}}...": "Indexando a página {{pageNumber}} de {{totalPages}} do PDF 1...",
   "Indexing PDF 2 page {{pageNumber}} of {{totalPages}}...": "Indexando a página {{pageNumber}} de {{totalPages}} do PDF 2...",
   "Info": "Informações",
-  "Info Dictionary": "Info Dictionary",
+  "Info Dictionary": "Dicionário de informações",
   "Inherit": "Herdar",
   "Initialization Error": "Erro de inicialização",
   "Initializing Ghostscript...": "Inicializando o Ghostscript...",
@@ -1647,5 +1647,14 @@
   "Modified date": "Data de modificação",
   "Size": "Tamanho",
   "Ascending": "Crescente",
-  "Descending": "Decrescente"
+  "Descending": "Decrescente",
+  "Could not read the timestamp token": "Não foi possível ler o token do carimbo de tempo",
+  "Document Timestamp {{n}}": "Carimbo de tempo do documento {{n}}",
+  "Document hash does not match the timestamp: PDF was modified after timestamping": "O hash do documento não confere com o carimbo de tempo: o PDF foi modificado depois de carimbado",
+  "Modified After Timestamping (timestamped part intact)": "Modificado após o carimbo de tempo (a parte carimbada está intacta)",
+  "Timestamp Imprint Algorithm:": "Algoritmo de impressão do carimbo de tempo:",
+  "Timestamp Intact: Timestamp Authority Not Verified": "Carimbo de tempo íntegro: autoridade de carimbo de tempo não verificada",
+  "Timestamped By": "Carimbado por",
+  "Timestamped On": "Carimbado em",
+  "Valid Timestamp": "Carimbo de tempo válido"
 }

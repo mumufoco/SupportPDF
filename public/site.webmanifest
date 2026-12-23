@@ -1,24 +1,24 @@
 {
-    "name": "BentoPDF",
-    "short_name": "BentoPDF",
-    "description": "Free online PDF tools - Privacy-first PDF toolkit that works 100% in your browser",
+    "name": "SupportPDF",
+    "short_name": "SupportPDF",
+    "description": "Ferramentas de PDF da Support Solo Sondagens que rodam no navegador: os arquivos não saem do seu computador",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#222222",
-    "theme_color": "#4f46e5",
+    "background_color": "#0f1417",
+    "theme_color": "#1f9d57",
     "orientation": "portrait-primary",
     "icons": [
         {
             "src": "/images/favicon-192x192.png",
             "sizes": "192x192",
             "type": "image/png",
-            "purpose": "maskable any"
+            "purpose": "any"
         },
         {
             "src": "/images/favicon-512x512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "maskable any"
+            "purpose": "any"
         },
         {
             "src": "/images/apple-touch-icon.png",

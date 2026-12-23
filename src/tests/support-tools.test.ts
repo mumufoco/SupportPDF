@@ -197,3 +197,13 @@ describe('conferência da compressão (páginas em branco)', () => {
     expect(looksBlanked([0.2, 5], [0, 4.9])).toBe(false);
   });
 });
+
+import { levelsToTry } from '../support/tools/level-fallback';
+
+describe('níveis de compressão a tentar', () => {
+  it('sobe do nível escolhido até o mais forte', () => {
+    expect(levelsToTry('low')).toEqual(['low', 'medium', 'high']);
+    expect(levelsToTry('medium')).toEqual(['medium', 'high']);
+    expect(levelsToTry('high')).toEqual(['high']);
+  });
+});

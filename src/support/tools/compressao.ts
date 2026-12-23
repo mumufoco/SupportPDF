@@ -8,6 +8,7 @@ import { PROFILES } from './profiles';
 import { mountTool, field, select, h, formatBytes, TimeoutError } from './ui';
 import { baseName } from './image-utils';
 import { compressionBlankedPages } from './verify-output';
+import { levelsToTry } from './level-fallback';
 
 /** Depois disso a compressão é interrompida (arquivos escaneados grandes). */
 export const COMPRESSION_TIME_LIMIT_MS = 3 * 60 * 1000;
@@ -51,7 +52,6 @@ mountTool({
     const file = files[0];
     const key = profile.value;
     const p = PROFILES[key];
-    const options = normalizeHyperOptions(HYPER_PRESETS[p.level]);
     const targetBytes = target.value
       ? targetSizeToBytes(Number(target.value), 'mb')
       : undefined;
@@ -71,12 +71,36 @@ mountTool({
     const onAbort = () => cancelHyper('Cancelado.');
     signal.addEventListener('abort', onAbort);
     progress(`Comprimindo… (limite de ${limitMin} min)`);
-    let res;
+    const original = await file.arrayBuffer();
+    const levels = levelsToTry(p.level);
+    let res: Awaited<ReturnType<typeof compressWithHyper>> | null = null;
+    let usedLevel = p.level;
     try {
-      res = await compressWithHyper(await file.arrayBuffer(), {
-        options,
-        targetSizeBytes: targetBytes,
-      });
+      for (const level of levels) {
+        usedLevel = level;
+        const attempt = await compressWithHyper(original.slice(0), {
+          options: normalizeHyperOptions(HYPER_PRESETS[level]),
+          targetSizeBytes: targetBytes,
+        });
+        if (signal.aborted) throw new Error('Cancelado.');
+        if (attempt.signed) {
+          throw new Error(
+            'O PDF tem assinatura digital; comprimir a invalidaria. Ele foi mantido como está.'
+          );
+        }
+        progress('Conferindo se o conteúdo das páginas foi preservado…');
+        const bytes = (attempt.data as Uint8Array).slice()
+          .buffer as ArrayBuffer;
+        if (!(await compressionBlankedPages(original, bytes))) {
+          res = attempt;
+          break;
+        }
+        if (level !== levels[levels.length - 1]) {
+          progress(
+            'O nível escolhido apagava imagens deste PDF; tentando um nível mais forte…'
+          );
+        }
+      }
     } catch (e) {
       if (timedOut) {
         throw new TimeoutError(
@@ -88,20 +112,15 @@ mountTool({
       clearInterval(tick);
       signal.removeEventListener('abort', onAbort);
     }
-    if (signal.aborted) throw new Error('Cancelado.');
-    if (res.signed) {
+    if (!res) {
       throw new Error(
-        'O PDF tem assinatura digital; comprimir a invalidaria. Ele foi mantido como está.'
+        'A compressão apagou conteúdo das páginas em todos os níveis (comum em documentos escaneados). O original foi mantido: use o PDF sem comprimir.'
       );
     }
-    progress('Conferindo se nenhuma página ficou em branco…');
-    const original = await file.arrayBuffer();
-    const resultBytes = (res.data as Uint8Array).slice().buffer as ArrayBuffer;
-    if (await compressionBlankedPages(original, resultBytes)) {
-      throw new Error(
-        'A compressão deixou páginas em branco neste arquivo (comum em documentos escaneados). O original foi mantido: tente o perfil Arquivo ou use o PDF sem comprimir.'
-      );
-    }
+    const stronger =
+      usedLevel !== p.level
+        ? ' Foi usado um nível de compressão mais forte, porque o do perfil escolhido apagava imagens deste PDF.'
+        : '';
     const blob = new Blob([res.data as BlobPart], { type: 'application/pdf' });
     const saved =
       file.size > 0 ? Math.round((1 - blob.size / file.size) * 100) : 0;
@@ -112,7 +131,7 @@ mountTool({
     return {
       blob,
       filename: `${baseName(file.name)}-${key}.pdf`,
-      summary: `${formatBytes(file.size)} → ${formatBytes(blob.size)} (${saved >= 0 ? `-${saved}` : `+${-saved}`}%).${miss}`,
+      summary: `${formatBytes(file.size)} → ${formatBytes(blob.size)} (${saved >= 0 ? `-${saved}` : `+${-saved}`}%).${miss}${stronger}`,
     };
   },
 });

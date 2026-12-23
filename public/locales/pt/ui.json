@@ -1656,5 +1656,7 @@
   "Timestamp Intact: Timestamp Authority Not Verified": "Carimbo de tempo íntegro: autoridade de carimbo de tempo não verificada",
   "Timestamped By": "Carimbado por",
   "Timestamped On": "Carimbado em",
-  "Valid Timestamp": "Carimbo de tempo válido"
+  "Valid Timestamp": "Carimbo de tempo válido",
+  "Timestamp is not available on this site": "O carimbo de tempo não está disponível neste site",
+  "A timestamp must be signed by an outside time-stamping server, and this site has no relay set up to reach one. Your files stay in your browser and nothing is sent. The option will work once the administrator sets up the relay.": "O carimbo de tempo precisa ser assinado por um servidor externo de carimbo de tempo, e este site ainda não tem o intermediário (proxy) para chegar até ele. Seus arquivos continuam no navegador e nada é enviado. A opção passa a funcionar quando o administrador configurar esse intermediário."
 }

@@ -204,6 +204,12 @@
     ],
     "fileCount": 1
   },
+  "A timestamp must be signed by an outside time-stamping server, and this site has no relay set up to reach one. Your files stay in your browser and nothing is sent. The option will work once the administrator sets up the relay.": {
+    "files": [
+      "logic/timestamp-pdf-page.ts"
+    ],
+    "fileCount": 1
+  },
   "ASCII characters (letters, numbers, symbols)": {
     "files": [
       "logic/form-creator.ts"
@@ -8972,6 +8978,12 @@
   "Timestamp Intact: Timestamp Authority Not Verified": {
     "files": [
       "logic/validate-signature-pdf-page.ts"
+    ],
+    "fileCount": 1
+  },
+  "Timestamp is not available on this site": {
+    "files": [
+      "logic/timestamp-pdf-page.ts"
     ],
     "fileCount": 1
   },

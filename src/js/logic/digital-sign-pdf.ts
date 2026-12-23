@@ -141,6 +141,15 @@ function resolveCorsProxyUrl(): string {
 const CORS_PROXY_URL = resolveCorsProxyUrl();
 
 /**
+ * O carimbo de tempo precisa falar com um servidor de terceiros (TSA) e, no
+ * navegador, isso passa pelo proxy VITE_CORS_PROXY_URL. Sem proxy o recurso
+ * não funciona, e a tela deve mostrá-lo como indisponível.
+ */
+export function isTimestampAvailable(): boolean {
+  return CORS_PROXY_URL !== '';
+}
+
+/**
  * Shared secret for signing proxy requests (HMAC-SHA256).
  *
  * SECURITY NOTE FOR PRODUCTION:

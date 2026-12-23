@@ -8,7 +8,7 @@ import {
   getPDFDocument,
 } from '../utils/helpers.js';
 import { TIMESTAMP_TSA_PRESETS } from '../config/timestamp-tsa.js';
-import { timestampPdf } from './digital-sign-pdf.js';
+import { timestampPdf, isTimestampAvailable } from './digital-sign-pdf.js';
 
 interface TimestampState {
   pdfFile: File | null;
@@ -50,6 +50,10 @@ function initializePage(): void {
   const tsaPreset = getElement<HTMLSelectElement>('tsa-preset');
 
   populateTsaPresets(tsaPreset);
+
+  if (!isTimestampAvailable()) {
+    showUnavailableNotice(dropZone, fileInput, tsaPreset);
+  }
 
   if (fileInput) {
     fileInput.addEventListener('change', handlePdfUpload);
@@ -201,11 +205,39 @@ function hideTsaSection(): void {
   }
 }
 
+function showUnavailableNotice(
+  dropZone: HTMLElement | null,
+  fileInput: HTMLInputElement | null,
+  tsaPreset: HTMLSelectElement | null
+): void {
+  const notice = document.createElement('div');
+  notice.id = 'timestamp-unavailable';
+  notice.setAttribute('role', 'status');
+  notice.className =
+    'mb-4 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4 text-sm text-amber-100';
+  const title = document.createElement('strong');
+  title.className = 'block mb-1';
+  title.textContent = trText('Timestamp is not available on this site');
+  const body = document.createElement('span');
+  body.textContent = trText(
+    'A timestamp must be signed by an outside time-stamping server, and this site has no relay set up to reach one. Your files stay in your browser and nothing is sent. The option will work once the administrator sets up the relay.'
+  );
+  notice.append(title, body);
+  dropZone?.parentElement?.insertBefore(notice, dropZone);
+
+  if (fileInput) fileInput.disabled = true;
+  if (tsaPreset) tsaPreset.disabled = true;
+  if (dropZone) {
+    dropZone.setAttribute('aria-disabled', 'true');
+    dropZone.classList.add('opacity-50', 'pointer-events-none');
+  }
+}
+
 function updateProcessButton(): void {
   const processBtn = getElement<HTMLButtonElement>('process-btn');
   if (!processBtn) return;
 
-  processBtn.disabled = !state.pdfBytes;
+  processBtn.disabled = !state.pdfBytes || !isTimestampAvailable();
 }
 
 function getTsaUrl(): string | null {

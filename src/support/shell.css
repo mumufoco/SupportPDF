@@ -301,3 +301,66 @@ body.sp-shell * {
   flex: none;
   display: block;
 }
+
+/* ---- tela inicial: aviso e atalhos ---- */
+.sp-hub {
+  max-width: 1100px;
+  margin: 0 auto 28px;
+  padding: 0 4px;
+}
+.sp-hub-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px solid rgba(63, 192, 121, 0.35);
+  border-radius: var(--erp-radius-md);
+  background: rgba(63, 192, 121, 0.08);
+  color: var(--erp-text-secondary, #b8c2cc);
+  font-size: 14px;
+}
+.sp-hub-note i {
+  color: var(--erp-sidebar-accent, #3fc079);
+  font-size: 20px;
+  flex: none;
+}
+.sp-hub-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--erp-text-primary, #fff);
+}
+.sp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.sp-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-lg);
+  background: var(--erp-bg-surface);
+  color: var(--erp-text-primary, #fff);
+  text-decoration: none;
+  transition:
+    border-color var(--erp-transition),
+    background var(--erp-transition);
+}
+.sp-hub-card:hover,
+.sp-hub-card:focus-visible {
+  border-color: var(--erp-sidebar-accent, #3fc079);
+  background: var(--erp-sidebar-elevate);
+}
+.sp-hub-card i {
+  font-size: 26px;
+  color: var(--erp-sidebar-accent, #3fc079);
+}
+.sp-hub-card small {
+  color: var(--erp-text-secondary, #b8c2cc);
+  line-height: 1.4;
+}

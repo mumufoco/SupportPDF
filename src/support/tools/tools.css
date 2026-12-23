@@ -212,3 +212,17 @@
 .spt-cancel:hover {
   background: #f1f5f9;
 }
+
+/* ---- página Sobre ---- */
+.spt-about-section {
+  margin-top: 22px;
+}
+.spt-about-h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.spt-link {
+  color: var(--erp-sidebar-accent, #3fc079);
+  word-break: break-word;
+}

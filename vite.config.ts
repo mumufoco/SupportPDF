@@ -844,10 +844,20 @@ export default defineConfig(({ command }) => {
           'pdf-merge-split': resolve(__dirname, 'pdf-merge-split.html'),
           // Tool Pages
           // SupportPDF: ferramentas exclusivas da Support
-          'support-relatorio': resolve(__dirname, 'src/pages/support-relatorio.html'),
-          'support-carimbos': resolve(__dirname, 'src/pages/support-carimbos.html'),
+          'support-relatorio': resolve(
+            __dirname,
+            'src/pages/support-relatorio.html'
+          ),
+          'support-carimbos': resolve(
+            __dirname,
+            'src/pages/support-carimbos.html'
+          ),
           'support-fotos': resolve(__dirname, 'src/pages/support-fotos.html'),
-          'support-compressao': resolve(__dirname, 'src/pages/support-compressao.html'),
+          'support-compressao': resolve(
+            __dirname,
+            'src/pages/support-compressao.html'
+          ),
+          'support-sobre': resolve(__dirname, 'src/pages/support-sobre.html'),
           bookmark: resolve(__dirname, 'src/pages/bookmark.html'),
           'table-of-contents': resolve(
             __dirname,

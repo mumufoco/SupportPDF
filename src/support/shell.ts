@@ -244,6 +244,13 @@ function buildShell() {
     SOURCE_CODE_URL ? sourceLink(SOURCE_CODE_URL) : placeholderSource()
   );
   footer.append(agpl);
+  const about = el('a', 'sp-source', 'Sobre e licença');
+  about.href = `${import.meta.env.BASE_URL}support-sobre.html`;
+  footer.append(' ', about);
+
+  // ---- tela inicial: aviso de privacidade e atalhos das tarefas frequentes
+  const gridView = document.getElementById('grid-view');
+  if (gridView) gridView.prepend(buildHub());
 
   const wrapper = el('div', 'sp-main');
   while (document.body.firstChild) wrapper.append(document.body.firstChild);
@@ -254,6 +261,35 @@ function buildShell() {
     .querySelector('[aria-current="page"]')
     ?.scrollIntoView({ block: 'center' });
   document.title = document.title.replace(/BentoPDF|Bento PDF/g, BRAND_NAME);
+}
+
+function buildHub(): HTMLElement {
+  const hub = el('section', 'sp-hub');
+  hub.setAttribute('aria-label', 'Tarefas frequentes');
+
+  const note = el('p', 'sp-hub-note');
+  const shield = el('i', 'ph ph-shield-check');
+  shield.setAttribute('aria-hidden', 'true');
+  note.append(
+    shield,
+    ' Seus arquivos não saem do navegador: tudo é processado no seu aparelho, sem envio a servidores.'
+  );
+
+  const grid = el('div', 'sp-hub-grid');
+  for (const st of SUPPORT_TOOLS) {
+    const card = el('a', 'sp-hub-card');
+    card.href = `${import.meta.env.BASE_URL}${st.id}.html`;
+    const icon = el('i', `ph ${st.icon}`);
+    icon.setAttribute('aria-hidden', 'true');
+    card.append(
+      icon,
+      el('strong', undefined, st.name),
+      el('small', undefined, st.subtitle)
+    );
+    grid.append(card);
+  }
+  hub.append(note, el('h2', 'sp-hub-title', 'Tarefas frequentes'), grid);
+  return hub;
 }
 
 function sourceLink(url: string): HTMLAnchorElement {

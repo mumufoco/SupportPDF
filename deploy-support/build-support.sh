@@ -13,6 +13,7 @@ npx tsc
 npx vite build
 node scripts/enhance-seo-pages.mjs
 node scripts/generate-i18n-pages.mjs
+node scripts/support-replace-marketing.mjs
 node scripts/support-rebrand-meta.mjs
 node scripts/generate-sitemap.mjs
 node scripts/generate-security-headers.mjs

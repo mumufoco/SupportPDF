@@ -13,7 +13,7 @@
 // Variáveis de ambiente:
 //   TSA_ALLOWLIST   obrigatória. Endereços completos das TSAs, separados por vírgula.
 //   ALLOWED_ORIGIN  opcional. Se definida, o cabeçalho Origin (quando existir) deve ser igual.
-//   PORT / HOST     padrão 8787 / 127.0.0.1 (escute só em loopback e ponha o nginx na frente).
+//   PORT / HOST     padrão 8791 / 127.0.0.1 (escute só em loopback e ponha o nginx na frente).
 //   RATE_PER_MIN    pedidos por minuto por IP (padrão 20).
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -233,7 +233,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     allowedOrigin: process.env.ALLOWED_ORIGIN ?? '',
     ratePerMin: Number(process.env.RATE_PER_MIN ?? 20),
   });
-  const port = Number(process.env.PORT ?? 8787);
+  const port = Number(process.env.PORT ?? 8791);
   const host = process.env.HOST ?? '127.0.0.1';
   server.listen(port, host, () =>
     console.log(`tsa-proxy ouvindo em ${host}:${port}`)

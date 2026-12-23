@@ -1,7 +1,9 @@
 # Carimbo de tempo (RFC 3161) com proxy próprio
 
-Estado: **código pronto e testado localmente; NÃO instalado no servidor.** Instalar só com aprovação do Murillo.
-Enquanto o proxy não existir, a ferramenta "Carimbo de data e hora" mostra "indisponível" com explicação.
+Estado: **instalado no servidor em 23/12/2026** (serviço `supportpdf-tsa-proxy`, porta local 8791, trecho `conf/tsa-proxy.conf` incluído no vhost HTTPS). Testado de ponta a ponta: um pedido de 59 bytes (só o hash) via `https://<dominio>/tsa-proxy` voltou como carimbo "Granted" da FreeTSA.
+Sem proxy (build sem `TSA_PROXY=1`), a ferramenta "Carimbo de data e hora" mostra "indisponível" com explicação.
+
+Atenção: a porta 8787 já é usada por outro serviço Node do servidor; por isso o proxy usa a **8791**. Antes de mudar a porta, conferir com `ss -ltn`.
 
 ## Por que um proxy e por que em Node
 
@@ -48,8 +50,8 @@ Teste à mão, com uma lista de exemplo (só recusas, sem sair da máquina):
 ```powershell
 $env:TSA_ALLOWLIST='https://freetsa.org/tsr'; $env:ALLOWED_ORIGIN='http://localhost:5173'; node deploy-support/tsa-proxy/server.mjs
 # em outro terminal: destino fora da lista deve dar 403, GET deve dar 405
-curl.exe -i -X POST -H "Content-Type: application/timestamp-query" --data-binary "x" "http://127.0.0.1:8787/tsa-proxy?url=http://example.com/"
-curl.exe -i "http://127.0.0.1:8787/tsa-proxy?url=https://freetsa.org/tsr"
+curl.exe -i -X POST -H "Content-Type: application/timestamp-query" --data-binary "x" "http://127.0.0.1:8791/tsa-proxy?url=http://example.com/"
+curl.exe -i "http://127.0.0.1:8791/tsa-proxy?url=https://freetsa.org/tsr"
 ```
 
 ## Instalar no servidor (só com aprovação)
@@ -64,7 +66,8 @@ scp deploy-support/tsa-proxy/tsa-proxy.env.example <servidor>:/etc/supportpdf-ts
 scp deploy-support/tsa-proxy/supportpdf-tsa-proxy.service <servidor>:/etc/systemd/system/
 ssh <servidor> "chmod 640 /etc/supportpdf-tsa-proxy.env && systemctl daemon-reload && systemctl enable --now supportpdf-tsa-proxy && systemctl is-active supportpdf-tsa-proxy"
 
-# 2. nginx: trecho + vhost gerado com a inclusão
+# 2. nginx: trecho + inclusão no bloco HTTPS do vhost (cuidado: o arquivo tem dois blocos server; a linha
+#    `include .../tsa-proxy.conf` vai no segundo, o da porta 443, logo após o include do well-known)
 scp deploy-support/tsa-proxy/nginx-location.conf <servidor>:/www/wwwroot/supportpdf.local/conf/tsa-proxy.conf
 MSYS_NO_PATHCONV=1 TSA_PROXY=1 node deploy-support/gerar-vhost.mjs
 # envie deploy-support/pdf-https.conf como o vhost HTTPS (guarde cópia do atual antes), depois:
@@ -77,7 +80,7 @@ TSA_PROXY=1 bash deploy-support/build-support.sh   # e publicar como nas outras 
 ## Conferir depois de instalar
 
 ```bash
-curl -i https://<dominio>/tsa-proxy                                   # 405 (só POST)
+curl -i https://<dominio>/tsa-proxy                                   # 403 (o nginx só deixa passar POST)
 curl -i -X POST -H "Content-Type: application/timestamp-query" --data-binary x "https://<dominio>/tsa-proxy?url=http://example.com/"   # 403
 ```
 
@@ -85,6 +88,8 @@ Depois, no navegador: abrir "Carimbo de data e hora", enviar um PDF de teste, es
 (isto chama de verdade a TSA, enviando só o hash). Validar o PDF em "Validar assinatura".
 
 ## Voltar atrás
+
+O vhost anterior está em `/root/pdf-vhost.bak-tsa` no servidor.
 
 `systemctl disable --now supportpdf-tsa-proxy`, restaurar o vhost anterior, `nginx -t && nginx -s reload` e
 publicar um build sem `TSA_PROXY=1` (a tela volta a mostrar "indisponível").

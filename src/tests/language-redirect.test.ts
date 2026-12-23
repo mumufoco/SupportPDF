@@ -104,9 +104,19 @@ describe('language-redirect.js', () => {
     expect(visit({ path: '/', browser: ['xx'], defaultLanguage: 'fr' })).toBe(
       '/fr?q=1'
     );
+    // SupportPDF: o idioma padrão vale para todos, inclusive navegador em inglês.
     expect(
       visit({ path: '/', browser: ['en-US'], defaultLanguage: 'fr' })
-    ).toBeNull();
+    ).toBe('/fr?q=1');
+    // ...mas a escolha guardada do visitante continua mandando.
+    expect(
+      visit({
+        path: '/',
+        browser: ['en-US'],
+        defaultLanguage: 'fr',
+        choice: 'de',
+      })
+    ).toBe('/de?q=1');
   });
 
   it('respects a base path', () => {

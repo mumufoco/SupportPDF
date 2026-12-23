@@ -3,6 +3,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import type { HyperWasmResult } from 'hyper-compress-wasm';
 
+// vi.waitFor espera 1 s por padrão: pouco quando os testes rodam em paralelo.
+const waitFor = <T>(callback: () => T | Promise<T>) =>
+  vi.waitFor(callback, { timeout: 8000, interval: 25 });
+
 const mocks = vi.hoisted(() => ({
   compressWithHyper: vi.fn(),
   verifyHyperPassword: vi.fn(),
@@ -122,14 +126,14 @@ function alertTitles(): unknown[] {
 
 async function addLockedFile(name: string) {
   addFiles(pdfFile(name, LOCKED_BODY));
-  await vi.waitFor(() =>
+  await waitFor(() =>
     expect(passwordInput(`Password for ${name}`)).not.toBeNull()
   );
 }
 
 async function unlock(name: string) {
   type(passwordInput(`Password for ${name}`), PASSWORD);
-  await vi.waitFor(() => expect(cardText(name)).toContain('Unlocked'));
+  await waitFor(() => expect(cardText(name)).toContain('Unlocked'));
 }
 
 beforeEach(async () => {
@@ -145,7 +149,7 @@ beforeEach(async () => {
 describe('Compress PDF page', () => {
   it('asks for a password only on locked PDFs', async () => {
     addFiles(pdfFile('open.pdf'), pdfFile('locked.pdf', LOCKED_BODY));
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(passwordInput('Password for locked.pdf')).not.toBeNull()
     );
     expect(passwordInput('Password for open.pdf')).toBeNull();
@@ -156,7 +160,7 @@ describe('Compress PDF page', () => {
   it('shows a wrong password, then unlocks with the right one', async () => {
     await addLockedFile('locked.pdf');
     type(passwordInput('Password for locked.pdf'), 'nope');
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(cardText('locked.pdf')).toContain('Wrong password')
     );
     await unlock('locked.pdf');
@@ -165,7 +169,7 @@ describe('Compress PDF page', () => {
   it('will not compress a locked file without its password', async () => {
     await addLockedFile('locked.pdf');
     clickCompress();
-    await vi.waitFor(() => expect(alertTitles()).toContain('Password Needed'));
+    await waitFor(() => expect(alertTitles()).toContain('Password Needed'));
     expect(mocks.compressWithHyper).not.toHaveBeenCalled();
   });
 
@@ -173,7 +177,7 @@ describe('Compress PDF page', () => {
     await addLockedFile('locked.pdf');
     await unlock('locked.pdf');
     clickCompress();
-    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.downloadFile).toHaveBeenCalled());
     expect(mocks.compressWithHyper).toHaveBeenCalledWith(
       expect.any(ArrayBuffer),
       expect.objectContaining({ password: PASSWORD })
@@ -191,25 +195,25 @@ describe('Compress PDF page', () => {
       new HyperError('decrypt_failed', 'wrong or missing password')
     );
     clickCompress();
-    await vi.waitFor(() => expect(alertTitles()).toContain('Password Needed'));
+    await waitFor(() => expect(alertTitles()).toContain('Password Needed'));
     expect(cardText('locked.pdf')).toContain('Wrong password');
     expect(mocks.downloadFile).not.toHaveBeenCalled();
   });
 
   it('refuses files that are not PDFs', async () => {
     addFiles(pdfFile('notes.pdf', 'just some text'), pdfFile('empty.pdf', ''));
-    await vi.waitFor(() => expect(alertTitles()).toContain('Not a PDF'));
+    await waitFor(() => expect(alertTitles()).toContain('Not a PDF'));
     expect(mocks.showAlert.mock.calls[0][1]).toContain('notes.pdf, empty.pdf');
     expect(cards()).toHaveLength(0);
   });
 
   it('keeps both files in the ZIP when two share a name', async () => {
     addFiles(pdfFile('report.pdf'), pdfFile('report.pdf'));
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(mocks.verifyHyperPassword).toHaveBeenCalledTimes(2)
     );
     clickCompress();
-    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.downloadFile).toHaveBeenCalled());
     const [zipBlob, zipName] = mocks.downloadFile.mock.calls[0];
     expect(zipName).toBe('compressed-pdfs.zip');
     const JSZip = (await import('jszip')).default;
@@ -223,11 +227,9 @@ describe('Compress PDF page', () => {
   it('does not download a signed PDF', async () => {
     mocks.compressWithHyper.mockResolvedValue(result({ signed: true }));
     addFiles(pdfFile('signed.pdf'));
-    await vi.waitFor(() =>
-      expect(mocks.verifyHyperPassword).toHaveBeenCalled()
-    );
+    await waitFor(() => expect(mocks.verifyHyperPassword).toHaveBeenCalled());
     clickCompress();
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(alertTitles()).toContain('Signed PDF Not Changed')
     );
     expect(mocks.downloadFile).not.toHaveBeenCalled();
@@ -239,11 +241,11 @@ describe('Compress PDF page', () => {
       pdfFile('b.pdf', LOCKED_BODY),
       pdfFile('c.pdf')
     );
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(passwordInput('Password for all locked files')).not.toBeNull()
     );
     type(passwordInput('Password for all locked files'), PASSWORD);
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(cardText('a.pdf')).toContain('Unlocked');
       expect(cardText('b.pdf')).toContain('Unlocked');
     });
@@ -263,13 +265,13 @@ describe('Compress PDF page', () => {
       },
     });
     document.getElementById('drop-zone')?.dispatchEvent(drop);
-    await vi.waitFor(() => expect(cards()).toHaveLength(1));
+    await waitFor(() => expect(cards()).toHaveLength(1));
     expect(cardText('scan.pdf')).toContain('scan.pdf');
   });
 
   it('removes the file whose remove button was clicked', async () => {
     addFiles(pdfFile('a.pdf'), pdfFile('b.pdf'));
-    await vi.waitFor(() => expect(cards()).toHaveLength(2));
+    await waitFor(() => expect(cards()).toHaveLength(2));
     document
       .querySelector<HTMLButtonElement>('button[aria-label="Remove b.pdf"]')
       ?.click();

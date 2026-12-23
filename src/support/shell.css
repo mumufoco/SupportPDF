@@ -206,6 +206,30 @@ body.sp-shell .sp-main nav.sticky {
 
 /* ---- celular e tablet ---- */
 @media (max-width: 1023px) {
+  /* toque: alvos de 44 px (padrão para o dedo) e sem atalhos de teclado */
+  .sp-item {
+    padding: 12px 14px;
+  }
+  .sp-section-head {
+    min-height: 44px;
+  }
+  .sp-menu-btn,
+  .sp-sidebar button {
+    min-height: 44px;
+  }
+  #shortcut,
+  #open-shortcuts-btn {
+    display: none;
+  }
+  #back-to-tools {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tool-fav-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
   body.sp-shell {
     padding-left: 0;
   }

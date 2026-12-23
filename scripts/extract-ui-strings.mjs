@@ -39,7 +39,7 @@ export function extractUiStrings() {
   function add(text, file) {
     if (!LETTERS.test(text)) return;
     const entry = strings.get(text) || { files: [] };
-    const relative = path.relative(ROOT, file);
+    const relative = path.relative(ROOT, file).split(path.sep).join('/');
     if (!entry.files.includes(relative)) entry.files.push(relative);
     strings.set(text, entry);
   }

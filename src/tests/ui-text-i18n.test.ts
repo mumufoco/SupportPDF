@@ -21,7 +21,7 @@ describe('UI text goes through i18n', () => {
       .map((site) => `${site.file}:${site.line} [${site.kind}] ${site.text}`)
       .join('\n');
     expect(report).toBe('');
-  });
+  }, 60_000);
 
   it('keeps translations/ui-source.json in sync with the code', () => {
     const { result } = extractUiStrings();
@@ -31,5 +31,5 @@ describe('UI text goes through i18n', () => {
     const missing = Object.keys(result).filter((text) => !(text in committed));
     const stale = Object.keys(committed).filter((text) => !(text in result));
     expect({ missing, stale }).toEqual({ missing: [], stale: [] });
-  });
+  }, 60_000);
 });

@@ -18,6 +18,11 @@ const access =
     : `\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;`;
 const conf = root.replace(/\/dist\/?$/, '') + '/conf';
 const cert = `/www/server/panel/vhost/cert/${domain}`;
+// TSA_PROXY=1: inclui o trecho do proxy de carimbo de tempo (docs-support/CARIMBO-DE-TEMPO.md).
+const tsaProxy =
+  process.env.TSA_PROXY === '1'
+    ? `\n        include ${conf}/tsa-proxy.conf;`
+    : '';
 
 const src = readFileSync('nginx.conf', 'utf8');
 const start = src.indexOf('    server {');
@@ -52,7 +57,7 @@ const ssl = `
         ssl_certificate ${cert}/fullchain.pem;
         ssl_certificate_key ${cert}/privkey.pem;
         ssl_protocols TLSv1.2 TLSv1.3;
-        include /www/server/panel/vhost/nginx/well-known/${domain}.conf;`;
+        include /www/server/panel/vhost/nginx/well-known/${domain}.conf;${tsaProxy}`;
 const redirect = `    server {\n        listen 80;\n        listen [::]:80;\n        server_name ${domain};\n        include /www/server/panel/vhost/nginx/well-known/${domain}.conf;\n        location / { return 301 https://$host$request_uri; }\n    }\n`;
 writeFileSync(
   'deploy-support/pdf-https.conf',

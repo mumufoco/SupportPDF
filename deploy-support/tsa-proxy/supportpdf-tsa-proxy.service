@@ -1,0 +1,24 @@
+# /etc/systemd/system/supportpdf-tsa-proxy.service
+[Unit]
+Description=Proxy de carimbo de tempo do SupportPDF
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/supportpdf-tsa-proxy.env
+ExecStart=/usr/bin/node /opt/supportpdf-tsa-proxy/server.mjs
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

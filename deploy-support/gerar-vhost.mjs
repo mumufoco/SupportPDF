@@ -24,15 +24,21 @@ function make(listen, name, extra = '') {
     .replace(/\n\s*listen[^\n]*;/g, '')
     .replace(
       /server_name\s+[^;]+;/,
-      `${listen}\n        types { application/javascript mjs; }\n        server_name ${name};\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;${extra}`
+      `${listen}\n        include /www/server/nginx/conf/mime.types;\n        types { application/javascript mjs; }\n        server_name ${name};\n        allow ${lan};\n        allow 127.0.0.1;\n        deny all;${extra}`
     )
     .replace(/root\s+[^;]+;/, `root ${root};`)
     .replaceAll('/etc/nginx/security-headers', `${conf}/security-headers`)
-    .replace(/include \/etc\/nginx\/tmp\/noindex\*\.conf;/g, 'add_header X-Robots-Tag "noindex, nofollow" always;');
+    .replace(
+      /include \/etc\/nginx\/tmp\/noindex\*\.conf;/g,
+      'add_header X-Robots-Tag "noindex, nofollow" always;'
+    );
 }
 
 const head = '# Gerado por deploy-support/gerar-vhost.mjs. Não edite à mão.\n';
-writeFileSync('deploy-support/supportpdf.local.conf', head + make('listen 80;', 'supportpdf.local') + '\n');
+writeFileSync(
+  'deploy-support/supportpdf.local.conf',
+  head + make('listen 80;', 'supportpdf.local') + '\n'
+);
 
 const ssl = `
         listen 443 ssl;
@@ -43,5 +49,8 @@ const ssl = `
         ssl_protocols TLSv1.2 TLSv1.3;
         include /www/server/panel/vhost/nginx/well-known/${domain}.conf;`;
 const redirect = `    server {\n        listen 80;\n        listen [::]:80;\n        server_name ${domain};\n        include /www/server/panel/vhost/nginx/well-known/${domain}.conf;\n        location / { return 301 https://$host$request_uri; }\n    }\n`;
-writeFileSync('deploy-support/pdf-https.conf', head + redirect + make('', domain, ssl) + '\n');
+writeFileSync(
+  'deploy-support/pdf-https.conf',
+  head + redirect + make('', domain, ssl) + '\n'
+);
 console.log('ok: deploy-support/supportpdf.local.conf e pdf-https.conf');

@@ -19,7 +19,12 @@ function resolveWasmUrl() {
   }
   const resolve = import.meta.resolve;
   if (typeof resolve !== 'function') return null;
-  return new URL(resolve('bentopdf-pdfium/editcore.wasm')).pathname;
+  // Caminho de arquivo válido também no Windows: o .pathname cru devolve
+  // "/C:/Users/Nome%20Sobrenome/..." (barra à frente e %20), que não abre.
+  const path = decodeURIComponent(
+    new URL(resolve('bentopdf-pdfium/editcore.wasm')).pathname
+  );
+  return /^\/[A-Za-z]:/.test(path) ? path.slice(1) : path;
 }
 
 const wasmUrl = resolveWasmUrl();

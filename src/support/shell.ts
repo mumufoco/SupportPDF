@@ -103,8 +103,8 @@ function buildShell() {
   const logo = el('img');
   logo.src = logoUrl;
   logo.alt = BRAND_NAME;
-  logo.height = 34;
-  logo.width = 142;
+  logo.height = 58;
+  logo.width = 241;
   brand.setAttribute('aria-label', BRAND_NAME);
   brand.append(logo);
   aside.append(brand);
